@@ -1,4 +1,4 @@
-import { usageError } from "./errors.js";
+import { usageError } from './errors.js';
 
 export interface ParseWhenOptions {
   now?: Date;
@@ -65,9 +65,9 @@ const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
 const DAY_KEYWORD = /^(today|tomorrow|yesterday)(?:\s+(.+))?$/;
 
 export function isValidTimeZone(timezone: string): boolean {
-  if (typeof timezone !== "string" || timezone.trim() === "") return false;
+  if (typeof timezone !== 'string' || timezone.trim() === '') return false;
   try {
-    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone });
     return true;
   } catch {
     return false;
@@ -76,24 +76,21 @@ export function isValidTimeZone(timezone: string): boolean {
 
 export function assertTimeZone(timezone: string): string {
   if (!isValidTimeZone(timezone)) {
-    throw usageError(
-      `"${timezone}" is not a valid IANA time zone.`,
-      'Use a zone name such as "Europe/Berlin" or "UTC".',
-    );
+    throw usageError(`"${timezone}" is not a valid IANA time zone.`, 'Use a zone name such as "Europe/Berlin" or "UTC".');
   }
   return timezone;
 }
 
 export function systemTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
 export function parseDuration(input: string): number | null {
   const text = input.trim().toLowerCase();
-  if (text === "") return null;
-  const sign = text.startsWith("-") ? -1 : 1;
-  const body = (text.startsWith("+") || text.startsWith("-") ? text.slice(1) : text).replace(/\s+/g, "");
-  if (body === "") return null;
+  if (text === '') return null;
+  const sign = text.startsWith('-') ? -1 : 1;
+  const body = (text.startsWith('+') || text.startsWith('-') ? text.slice(1) : text).replace(/\s+/g, '');
+  if (body === '') return null;
 
   DURATION_PART.lastIndex = 0;
   let total = 0;
@@ -111,28 +108,28 @@ export function parseDuration(input: string): number | null {
 
 export function parseIso(input: string): Date | null {
   const text = input.trim();
-  if (text === "") return null;
+  if (text === '') return null;
   if (!ISO_ZONED.test(text) && !LOCAL_DATE_TIME.test(text)) return null;
-  const date = new Date(ISO_ZONED.test(text) ? text.replace(" ", "T") : `${text.replace(" ", "T")}Z`);
+  const date = new Date(ISO_ZONED.test(text) ? text.replace(' ', 'T') : `${text.replace(' ', 'T')}Z`);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
 export function parseWhen(input: string, options: ParseWhenOptions = {}): Date {
   const now = options.now ?? new Date();
-  const timezone = options.timezone ?? "UTC";
+  const timezone = options.timezone ?? 'UTC';
   const text = input.trim();
-  if (text === "") throw whenError(input);
+  if (text === '') throw whenError(input);
 
   const lower = text.toLowerCase();
-  if (lower === "now") return new Date(now.getTime());
+  if (lower === 'now') return new Date(now.getTime());
 
   if (ISO_ZONED.test(text)) {
-    const date = new Date(text.replace(" ", "T"));
+    const date = new Date(text.replace(' ', 'T'));
     if (Number.isNaN(date.getTime())) throw whenError(input);
     return date;
   }
 
-  if (text.startsWith("+") || text.startsWith("-")) {
+  if (text.startsWith('+') || text.startsWith('-')) {
     const offset = parseDuration(text);
     if (offset === null) throw whenError(input);
     return new Date(now.getTime() + offset);
@@ -140,7 +137,7 @@ export function parseWhen(input: string, options: ParseWhenOptions = {}): Date {
 
   const keyword = DAY_KEYWORD.exec(lower);
   if (keyword !== null) {
-    const shift = keyword[1] === "tomorrow" ? 1 : keyword[1] === "yesterday" ? -1 : 0;
+    const shift = keyword[1] === 'tomorrow' ? 1 : keyword[1] === 'yesterday' ? -1 : 0;
     const clock = parseClock(keyword[2]);
     if (clock === null) throw whenError(input);
     const base = wallClockOf(now, timezone);
@@ -159,7 +156,7 @@ export function parseWhen(input: string, options: ParseWhenOptions = {}): Date {
         minute: local[5] === undefined ? 0 : Number(local[5]),
         second: local[6] === undefined ? 0 : Number(local[6]),
       },
-      timezone,
+      timezone
     );
   }
 
@@ -176,16 +173,16 @@ export function toIso(date: Date): string {
 }
 
 export function formatAbsolute(date: Date, options: FormatAbsoluteOptions = {}): string {
-  const timezone = options.timezone ?? "UTC";
+  const timezone = options.timezone ?? 'UTC';
   const clock = wallClockOf(date, timezone);
   const base =
     `${pad(clock.year, 4)}-${pad(clock.month, 2)}-${pad(clock.day, 2)} ` +
     `${pad(clock.hour, 2)}:${pad(clock.minute, 2)}` +
-    (options.seconds === true ? `:${pad(clock.second, 2)}` : "");
+    (options.seconds === true ? `:${pad(clock.second, 2)}` : '');
   return options.withZone === false ? base : `${base} ${timezone}`;
 }
 
-export function formatDate(date: Date, timezone = "UTC"): string {
+export function formatDate(date: Date, timezone = 'UTC'): string {
   const clock = wallClockOf(date, timezone);
   return `${pad(clock.year, 4)}-${pad(clock.month, 2)}-${pad(clock.day, 2)}`;
 }
@@ -194,7 +191,7 @@ export function formatRelative(date: Date, options: FormatRelativeOptions = {}):
   const now = options.now ?? new Date();
   const diff = date.getTime() - now.getTime();
   const abs = Math.abs(diff);
-  if (abs < SECOND) return "now";
+  if (abs < SECOND) return 'now';
 
   const value = relativeUnit(abs);
   return diff < 0 ? `${value} ago` : `in ${value}`;
@@ -205,13 +202,13 @@ export function formatTimestamp(date: Date, options: FormatTimestampOptions = {}
 }
 
 export function formatDuration(ms: number): string {
-  const sign = ms < 0 ? "-" : "";
+  const sign = ms < 0 ? '-' : '';
   const abs = Math.abs(Math.round(ms));
   if (abs < SECOND) return `${sign}${abs}ms`;
   if (abs < MINUTE) return `${sign}${Math.round(abs / SECOND)}s`;
-  if (abs < HOUR) return `${sign}${join(Math.floor(abs / MINUTE), "m", Math.round((abs % MINUTE) / SECOND), "s")}`;
-  if (abs < DAY) return `${sign}${join(Math.floor(abs / HOUR), "h", Math.round((abs % HOUR) / MINUTE), "m")}`;
-  return `${sign}${join(Math.floor(abs / DAY), "d", Math.round((abs % DAY) / HOUR), "h")}`;
+  if (abs < HOUR) return `${sign}${join(Math.floor(abs / MINUTE), 'm', Math.round((abs % MINUTE) / SECOND), 's')}`;
+  if (abs < DAY) return `${sign}${join(Math.floor(abs / HOUR), 'h', Math.round((abs % HOUR) / MINUTE), 'm')}`;
+  return `${sign}${join(Math.floor(abs / DAY), 'd', Math.round((abs % DAY) / HOUR), 'h')}`;
 }
 
 function relativeUnit(abs: number): string {
@@ -227,8 +224,8 @@ function join(major: number, majorUnit: string, minor: number, minorUnit: string
   return minor === 0 ? `${major}${majorUnit}` : `${major}${majorUnit} ${minor}${minorUnit}`;
 }
 
-function parseClock(text: string | undefined): Pick<WallClock, "hour" | "minute" | "second"> | null {
-  if (text === undefined || text.trim() === "") return { hour: 0, minute: 0, second: 0 };
+function parseClock(text: string | undefined): Pick<WallClock, 'hour' | 'minute' | 'second'> | null {
+  if (text === undefined || text.trim() === '') return { hour: 0, minute: 0, second: 0 };
   const match = CLOCK.exec(text.trim());
   if (match === null) return null;
   const hour = Number(match[1]);
@@ -244,14 +241,14 @@ function wallClockOf(date: Date, timezone: string): WallClock {
     const part = parts.find((candidate) => candidate.type === type);
     return part === undefined ? 0 : Number(part.value);
   };
-  const hour = read("hour");
+  const hour = read('hour');
   return {
-    year: read("year"),
-    month: read("month"),
-    day: read("day"),
+    year: read('year'),
+    month: read('month'),
+    day: read('day'),
     hour: hour === 24 ? 0 : hour,
-    minute: read("minute"),
-    second: read("second"),
+    minute: read('minute'),
+    second: read('second'),
   };
 }
 
@@ -286,27 +283,27 @@ const formatters = new Map<string, Intl.DateTimeFormat>();
 function zoneFormatter(timezone: string): Intl.DateTimeFormat {
   const cached = formatters.get(timezone);
   if (cached !== undefined) return cached;
-  const formatter = new Intl.DateTimeFormat("en-US", {
+  const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
   });
   formatters.set(timezone, formatter);
   return formatter;
 }
 
 function pad(value: number, length: number): string {
-  return String(value).padStart(length, "0");
+  return String(value).padStart(length, '0');
 }
 
 function whenError(input: string): Error {
   return usageError(
     `Could not read "${input}" as a date.`,
-    'Use ISO 8601 (2026-09-20T09:00:00Z), an offset (+2h), a duration (30m), or "tomorrow 09:00".',
+    'Use ISO 8601 (2026-09-20T09:00:00Z), an offset (+2h), a duration (30m), or "tomorrow 09:00".'
   );
 }

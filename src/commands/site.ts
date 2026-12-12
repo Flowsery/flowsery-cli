@@ -82,8 +82,7 @@ export interface ParsedFilter {
   value: string;
 }
 
-const DOMAIN =
-  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
+const DOMAIN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
 const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
 const FILTER_EXPRESSION = /^([a-z][a-z0-9_]*)(!~|!=|~|=)([\s\S]*)$/;
 const WORKSPACE_PREFIX = 'flow_ws_';
@@ -117,15 +116,12 @@ async function soleWebsite(): Promise<Website | undefined> {
   const websites = (await listWebsites()).data;
   if (websites.length === 1) return websites[0];
   if (websites.length === 0) {
-    throw usageError(
-      'This token can see no websites.',
-      `Add one at ${PRODUCT.appUrl}, then run: ${PRODUCT.binName} site list`,
-    );
+    throw usageError('This token can see no websites.', `Add one at ${PRODUCT.appUrl}, then run: ${PRODUCT.binName} site list`);
   }
   throw usageError(
     `No website selected, and this token can see ${websites.length}.`,
     `Pass --site <domain>, or run: ${PRODUCT.binName} config set defaultWebsite ${websites[0].domain}` +
-      `\nAvailable: ${websites.map((website) => website.domain).join(', ')}`,
+      `\nAvailable: ${websites.map((website) => website.domain).join(', ')}`
   );
 }
 
@@ -133,10 +129,7 @@ export async function resolveSite(options: SiteOption = {}): Promise<ResolvedSit
   const profile = resolveProfile();
   const kind = detectTokenKind(profile.token);
   const flag = options.site === undefined ? undefined : normalizeSiteValue(options.site);
-  const stored =
-    typeof profile.defaults.defaultWebsite === 'string'
-      ? normalizeSiteValue(profile.defaults.defaultWebsite)
-      : undefined;
+  const stored = typeof profile.defaults.defaultWebsite === 'string' ? normalizeSiteValue(profile.defaults.defaultWebsite) : undefined;
   const requested = flag !== undefined && flag !== '' ? flag : stored !== '' ? stored : undefined;
   const source: SiteSource = flag !== undefined && flag !== '' ? 'flag' : requested ? 'config' : 'token';
 
@@ -182,36 +175,22 @@ export function resolveRange(options: RangeOption = {}): TimeRangeQuery {
   };
 }
 
-export function resolvePaging(
-  options: PageOption = {},
-  maxLimit = MAX_QUERY_LIMIT,
-  defaultLimit = DEFAULT_QUERY_LIMIT,
-): ResolvedPaging {
+export function resolvePaging(options: PageOption = {}, maxLimit = MAX_QUERY_LIMIT, defaultLimit = DEFAULT_QUERY_LIMIT): ResolvedPaging {
   const all = options.all === true;
-  const limit = all
-    ? maxLimit
-    : options.limit === undefined
-      ? Math.min(defaultLimit, maxLimit)
-      : validateLimit(options.limit, 1, maxLimit);
+  const limit = all ? maxLimit : options.limit === undefined ? Math.min(defaultLimit, maxLimit) : validateLimit(options.limit, 1, maxLimit);
   return { limit, offset: validateOffset(options.offset), all };
 }
 
 export function parseFilterExpression(expression: string): ParsedFilter {
   const match = FILTER_EXPRESSION.exec(expression.trim());
   if (match === null) {
-    throw usageError(
-      `--filter expects name=value, got "${expression}".`,
-      'Operators: name=value, name!=value, name~value, name!~value, name=a|b|c',
-    );
+    throw usageError(`--filter expects name=value, got "${expression}".`, 'Operators: name=value, name!=value, name~value, name!~value, name=a|b|c');
   }
 
   const [, rawName, operator, rawValue] = match;
   const name = rawName.toLowerCase();
   if (!(FILTER_NAMES as readonly string[]).includes(name)) {
-    throw usageError(
-      `Unknown filter "${name}".`,
-      `Known filters: ${FILTER_NAMES.join(', ')}`,
-    );
+    throw usageError(`Unknown filter "${name}".`, `Known filters: ${FILTER_NAMES.join(', ')}`);
   }
   if (rawValue.trim() === '') {
     throw usageError(`--filter ${name} needs a value.`, `Example: --filter ${name}=acme`);
@@ -235,10 +214,7 @@ export function buildFilterQuery(expressions: readonly string[] = []): FilterQue
   for (const expression of expressions) {
     const parsed = parseFilterExpression(expression);
     if (query[parsed.param] !== undefined) {
-      throw usageError(
-        `--filter ${parsed.name} was given twice.`,
-        `The API takes one value per filter. Combine them: --filter ${parsed.name}=a|b`,
-      );
+      throw usageError(`--filter ${parsed.name} was given twice.`, `The API takes one value per filter. Combine them: --filter ${parsed.name}=a|b`);
     }
     query[parsed.param] = parsed.value;
   }
@@ -319,26 +295,15 @@ export async function withProgress<T>(label: string, operation: () => Promise<T>
   }
 }
 
-export function pagingFooter(
-  shown: number,
-  total: number,
-  paging: ResolvedPaging,
-  noun: string,
-  nextCommand: string,
-): void {
+export function pagingFooter(shown: number, total: number, paging: ResolvedPaging, noun: string, nextCommand: string): void {
   const seen = paging.offset + shown;
-  print(
-    paging.offset === 0 && shown >= total
-      ? `${count(total)} ${noun}`
-      : `${count(shown)} of ${count(total)} ${noun}`,
-  );
+  print(paging.offset === 0 && shown >= total ? `${count(total)} ${noun}` : `${count(shown)} of ${count(total)} ${noun}`);
   if (!paging.all && seen < total) {
     hint(`next: ${nextCommand} --offset ${seen} --limit ${paging.limit}`);
   }
 }
 
-export const withSite = (command: Command): Command =>
-  command.option('--site <id|domain>', 'website to report on, a domain or an id');
+export const withSite = (command: Command): Command => command.option('--site <id|domain>', 'website to report on, a domain or an id');
 
 export const withRange = (command: Command): Command =>
   command
@@ -357,14 +322,12 @@ export const withFilters = (command: Command): Command =>
     '-F, --filter <expr>',
     `filter as name=value, name!=value, name~value, name!~value or name=a|b|c (names: ${FILTER_NAMES.join(' ')})`,
     collectFilter,
-    [] as string[],
+    [] as string[]
   );
 
-export const withQueryFlags = (command: Command): Command =>
-  withFilters(withRange(withSite(command)));
+export const withQueryFlags = (command: Command): Command => withFilters(withRange(withSite(command)));
 
-export const withReportFlags = (command: Command, maxLimit = MAX_QUERY_LIMIT): Command =>
-  withPaging(withQueryFlags(command), maxLimit);
+export const withReportFlags = (command: Command, maxLimit = MAX_QUERY_LIMIT): Command => withPaging(withQueryFlags(command), maxLimit);
 
 const LIST_COLUMNS: Column<Website>[] = [
   { header: 'ID', value: (website) => formatId(website.id) },
@@ -413,16 +376,13 @@ export async function fetchWebsites(label = 'Loading websites…'): Promise<Webs
 
 export function findWebsite(websites: readonly Website[], value: string): Website | undefined {
   const needle = normalizeSiteValue(value).toLowerCase();
-  return websites.find(
-    (website) => website.id.toLowerCase() === needle || website.domain.toLowerCase() === needle,
-  );
+  return websites.find((website) => website.id.toLowerCase() === needle || website.domain.toLowerCase() === needle);
 }
 
 const runList = async (): Promise<void> => {
   const websites = await fetchWebsites();
   const profile = resolveProfile();
-  const preferred =
-    typeof profile.defaults.defaultWebsite === 'string' ? profile.defaults.defaultWebsite : undefined;
+  const preferred = typeof profile.defaults.defaultWebsite === 'string' ? profile.defaults.defaultWebsite : undefined;
 
   if (isMachine()) {
     printResult('site.list', websites, { total: websites.length, hasMore: false });
@@ -439,11 +399,7 @@ const runList = async (): Promise<void> => {
   print();
 
   const noun = websites.length === 1 ? 'website' : 'websites';
-  print(
-    preferred === undefined
-      ? `${websites.length} ${noun}`
-      : `${websites.length} ${noun} · default: ${preferred}`,
-  );
+  print(preferred === undefined ? `${websites.length} ${noun}` : `${websites.length} ${noun} · default: ${preferred}`);
 
   if (preferred !== undefined && findWebsite(websites, preferred) === undefined) {
     print();
@@ -458,10 +414,7 @@ const runMetadata = async (options: SiteOption): Promise<void> => {
   const metadata = response.data[0];
 
   if (metadata === undefined) {
-    throw usageError(
-      `The API returned no metadata for "${site.label}".`,
-      `list the websites this token can see: ${PRODUCT.binName} site list`,
-    );
+    throw usageError(`The API returned no metadata for "${site.label}".`, `list the websites this token can see: ${PRODUCT.binName} site list`);
   }
 
   if (isMachine()) {
@@ -480,10 +433,7 @@ const runMetadata = async (options: SiteOption): Promise<void> => {
 };
 
 export function registerSiteCommands(program: Command): void {
-  const site = program
-    .command('site')
-    .alias('sites')
-    .description('the websites this token can report on');
+  const site = program.command('site').alias('sites').description('the websites this token can report on');
 
   site
     .command('list')
@@ -493,12 +443,9 @@ export function registerSiteCommands(program: Command): void {
       await runList();
     });
 
-  withSite(
-    site
-      .command('metadata')
-      .alias('meta')
-      .description('timezone, currency and KPI for one resolved website'),
-  ).action(async (options: SiteOption) => {
-    await runMetadata(options);
-  });
+  withSite(site.command('metadata').alias('meta').description('timezone, currency and KPI for one resolved website')).action(
+    async (options: SiteOption) => {
+      await runMetadata(options);
+    }
+  );
 }

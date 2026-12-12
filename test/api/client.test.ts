@@ -16,11 +16,7 @@ beforeEach(() => {
 
 describe('endpoint mapping', () => {
   const cases: [string, () => Promise<unknown>, Record<string, unknown>][] = [
-    [
-      'listWebsites',
-      () => client.listWebsites(),
-      { method: 'GET', path: '/websites' },
-    ],
+    ['listWebsites', () => client.listWebsites(), { method: 'GET', path: '/websites' }],
     [
       'getWebsiteMetadata',
       () => client.getWebsiteMetadata({ domain: 'acme.com' }),
@@ -55,21 +51,9 @@ describe('endpoint mapping', () => {
         query: { domain: 'acme.com', interval: 'week' },
       },
     ],
-    [
-      'getRealtime',
-      () => client.getRealtime({ domain: 'acme.com' }),
-      { method: 'GET', path: '/realtime', query: { domain: 'acme.com' } },
-    ],
-    [
-      'getRealtime without arguments',
-      () => client.getRealtime(),
-      { method: 'GET', path: '/realtime', query: {} },
-    ],
-    [
-      'getRealtimeMap',
-      () => client.getRealtimeMap({ domain: 'acme.com' }),
-      { method: 'GET', path: '/realtime/map', query: { domain: 'acme.com' } },
-    ],
+    ['getRealtime', () => client.getRealtime({ domain: 'acme.com' }), { method: 'GET', path: '/realtime', query: { domain: 'acme.com' } }],
+    ['getRealtime without arguments', () => client.getRealtime(), { method: 'GET', path: '/realtime', query: {} }],
+    ['getRealtimeMap', () => client.getRealtimeMap({ domain: 'acme.com' }), { method: 'GET', path: '/realtime/map', query: { domain: 'acme.com' } }],
     [
       'getBreakdown',
       () => client.getBreakdown({ dimension: 'via', limit: 5 }),
@@ -79,66 +63,18 @@ describe('endpoint mapping', () => {
         query: { dimension: 'via', limit: 5 },
       },
     ],
-    [
-      'listPages',
-      () => client.listPages({ limit: 5, offset: 10 }),
-      { method: 'GET', path: '/pages', query: { limit: 5, offset: 10 } },
-    ],
-    [
-      'listReferrers',
-      () => client.listReferrers({}),
-      { method: 'GET', path: '/referrers', query: {} },
-    ],
-    [
-      'listChannels',
-      () => client.listChannels({}),
-      { method: 'GET', path: '/channels', query: {} },
-    ],
-    [
-      'listCampaigns',
-      () => client.listCampaigns({}),
-      { method: 'GET', path: '/campaigns', query: {} },
-    ],
-    [
-      'listHostnames',
-      () => client.listHostnames({}),
-      { method: 'GET', path: '/hostnames', query: {} },
-    ],
-    [
-      'listCountries',
-      () => client.listCountries({}),
-      { method: 'GET', path: '/countries', query: {} },
-    ],
-    [
-      'listRegions',
-      () => client.listRegions({}),
-      { method: 'GET', path: '/regions', query: {} },
-    ],
-    [
-      'listCities',
-      () => client.listCities({}),
-      { method: 'GET', path: '/cities', query: {} },
-    ],
-    [
-      'listDevices',
-      () => client.listDevices({}),
-      { method: 'GET', path: '/devices', query: {} },
-    ],
-    [
-      'listBrowsers',
-      () => client.listBrowsers({}),
-      { method: 'GET', path: '/browsers', query: {} },
-    ],
-    [
-      'listOperatingSystems',
-      () => client.listOperatingSystems({}),
-      { method: 'GET', path: '/operating-systems', query: {} },
-    ],
-    [
-      'listGoals',
-      () => client.listGoals({ domain: 'acme.com' }),
-      { method: 'GET', path: '/goals', query: { domain: 'acme.com' } },
-    ],
+    ['listPages', () => client.listPages({ limit: 5, offset: 10 }), { method: 'GET', path: '/pages', query: { limit: 5, offset: 10 } }],
+    ['listReferrers', () => client.listReferrers({}), { method: 'GET', path: '/referrers', query: {} }],
+    ['listChannels', () => client.listChannels({}), { method: 'GET', path: '/channels', query: {} }],
+    ['listCampaigns', () => client.listCampaigns({}), { method: 'GET', path: '/campaigns', query: {} }],
+    ['listHostnames', () => client.listHostnames({}), { method: 'GET', path: '/hostnames', query: {} }],
+    ['listCountries', () => client.listCountries({}), { method: 'GET', path: '/countries', query: {} }],
+    ['listRegions', () => client.listRegions({}), { method: 'GET', path: '/regions', query: {} }],
+    ['listCities', () => client.listCities({}), { method: 'GET', path: '/cities', query: {} }],
+    ['listDevices', () => client.listDevices({}), { method: 'GET', path: '/devices', query: {} }],
+    ['listBrowsers', () => client.listBrowsers({}), { method: 'GET', path: '/browsers', query: {} }],
+    ['listOperatingSystems', () => client.listOperatingSystems({}), { method: 'GET', path: '/operating-systems', query: {} }],
+    ['listGoals', () => client.listGoals({ domain: 'acme.com' }), { method: 'GET', path: '/goals', query: { domain: 'acme.com' } }],
     [
       'trackGoal',
       () =>
@@ -224,11 +160,7 @@ describe('endpoint mapping', () => {
         },
       },
     ],
-    [
-      'listIssues without arguments',
-      () => client.listIssues(),
-      { method: 'GET', path: '/issues', query: {} },
-    ],
+    ['listIssues without arguments', () => client.listIssues(), { method: 'GET', path: '/issues', query: {} }],
     [
       'getIssue',
       () => client.getIssue('iss_4f2', { domain: 'acme.com' }),
@@ -238,19 +170,10 @@ describe('endpoint mapping', () => {
         query: { domain: 'acme.com' },
       },
     ],
-    [
-      'getIssue without a selector',
-      () => client.getIssue('iss_4f2'),
-      { method: 'GET', path: '/issues/iss_4f2', query: {} },
-    ],
+    ['getIssue without a selector', () => client.getIssue('iss_4f2'), { method: 'GET', path: '/issues/iss_4f2', query: {} }],
     [
       'updateIssueStatus',
-      () =>
-        client.updateIssueStatus(
-          'iss_4f2',
-          { status: 'resolved' },
-          { websiteId: 'w_8f21' },
-        ),
+      () => client.updateIssueStatus('iss_4f2', { status: 'resolved' }, { websiteId: 'w_8f21' }),
       {
         method: 'PATCH',
         path: '/issues/iss_4f2',

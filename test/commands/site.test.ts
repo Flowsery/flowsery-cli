@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Website } from '../../src/api/types.js';
 import type { ResolvedProfile } from '../../src/core/index.js';
+import type * as Core from '../../src/core/index.js';
 
 const state = vi.hoisted(() => ({
   profile: {} as ResolvedProfile,
@@ -22,7 +23,7 @@ vi.mock('../../src/api/client.js', () => ({
 }));
 
 vi.mock('../../src/core/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/core/index.js')>();
+  const actual = await importOriginal<typeof Core>();
   return {
     ...actual,
     resolveProfile: () => state.profile,
@@ -244,9 +245,7 @@ describe('resolveRange', () => {
   });
 
   it('rejects a reversed window', () => {
-    expect(() => resolveRange({ from: '2026-09-18', to: '2026-08-19' })).toThrowError(
-      /--to must not be earlier than --from/,
-    );
+    expect(() => resolveRange({ from: '2026-09-18', to: '2026-08-19' })).toThrowError(/--to must not be earlier than --from/);
   });
 
   it('rejects a timezone that is not IANA', () => {
@@ -314,9 +313,7 @@ describe('buildFilterQuery', () => {
   });
 
   it('refuses the same filter twice, because the API would keep only one', () => {
-    expect(() => buildFilterQuery(['country=DE', 'country=AT'])).toThrowError(
-      /--filter country was given twice/,
-    );
+    expect(() => buildFilterQuery(['country=DE', 'country=AT'])).toThrowError(/--filter country was given twice/);
   });
 
   it('validates eagerly as commander collects', () => {
@@ -329,9 +326,7 @@ describe('buildReportQuery', () => {
   it('merges the selector, the window and the filters', async () => {
     const site = await resolveSite({ site: 'acme.com' });
 
-    expect(
-      buildReportQuery({ from: '2026-08-19', timezone: 'UTC', filter: ['country=DE'] }, site),
-    ).toEqual({
+    expect(buildReportQuery({ from: '2026-08-19', timezone: 'UTC', filter: ['country=DE'] }, site)).toEqual({
       domain: 'acme.com',
       startAt: '2026-08-19T00:00:00.000Z',
       timezone: 'UTC',
@@ -388,7 +383,7 @@ describe('rangeLabel and reportHeader', () => {
         startAt: '2026-08-19T00:00:00.000Z',
         endAt: '2026-09-18T00:00:00.000Z',
         timezone: 'UTC',
-      }),
+      })
     ).toBe('2026-08-19 → 2026-09-18');
   });
 
@@ -399,7 +394,7 @@ describe('rangeLabel and reportHeader', () => {
   it('puts the site, the window and the timezone in the header', async () => {
     const site = await resolveSite({ site: 'acme.com' });
     expect(reportHeader(site, { startAt: '2026-08-19T00:00:00.000Z', timezone: 'Europe/Berlin' })).toBe(
-      'acme.com · 2026-08-19 → now · Europe/Berlin',
+      'acme.com · 2026-08-19 → now · Europe/Berlin'
     );
   });
 });
@@ -469,9 +464,7 @@ describe('site list', () => {
 
 describe('site metadata', () => {
   it('always sends a resolved selector', async () => {
-    state.metadata = [
-      { domain: 'acme.com', timezone: 'Europe/Berlin', currency: 'USD', logo: null, kpi: 'revenue', kpiColorScheme: null },
-    ];
+    state.metadata = [{ domain: 'acme.com', timezone: 'Europe/Berlin', currency: 'USD', logo: null, kpi: 'revenue', kpiColorScheme: null }];
 
     await run(['site', 'metadata', '--site', 'acme.com']);
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Issue, IssueListQuery, IssueSeverity, IssueStatus } from '../../src/api/types.js';
 import type { ResolvedProfile } from '../../src/core/index.js';
+import type * as Core from '../../src/core/index.js';
 
 const state = vi.hoisted(() => ({
   profile: {} as ResolvedProfile,
@@ -38,7 +39,7 @@ vi.mock('../../src/api/client.js', () => ({
 }));
 
 vi.mock('../../src/core/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/core/index.js')>();
+  const actual = await importOriginal<typeof Core>();
   return {
     ...actual,
     resolveProfile: () => state.profile,
@@ -148,9 +149,7 @@ describe('enum normalisation', () => {
       throw new Error('should have thrown');
     } catch (error) {
       expect((error as { exitCode: number }).exitCode).toBe(2);
-      expect((error as { hint?: string }).hint).toBe(
-        'valid statuses: open, in_progress, resolved, suspended',
-      );
+      expect((error as { hint?: string }).hint).toBe('valid statuses: open, in_progress, resolved, suspended');
     }
     expect(() => normalizeSeverity('urgent')).toThrowError(/Unknown issue severity/);
     expect(() => normalizeSort('title')).toThrowError(/Unknown sort/);
@@ -173,12 +172,8 @@ describe('assertSearch', () => {
 
 describe('assertNoReportingFlags', () => {
   it('rejects the window and filter flags the service silently ignores', () => {
-    expect(() => assertNoReportingFlags(listOptions({ from: '2026-09-01' }))).toThrowError(
-      /does not accept --from/,
-    );
-    expect(() => assertNoReportingFlags(listOptions({ filter: 'country=DE' }))).toThrowError(
-      /does not accept --filter/,
-    );
+    expect(() => assertNoReportingFlags(listOptions({ from: '2026-09-01' }))).toThrowError(/does not accept --from/);
+    expect(() => assertNoReportingFlags(listOptions({ filter: 'country=DE' }))).toThrowError(/does not accept --filter/);
     try {
       assertNoReportingFlags(listOptions({ from: '2026-09-01', to: 'now' }));
     } catch (error) {
@@ -196,13 +191,7 @@ describe('buildIssueListQuery', () => {
   it('sends one status and one severity through to the API', async () => {
     const site = await resolveSite({ site: 'acme.com' });
 
-    expect(
-      buildIssueListQuery(
-        listOptions({ status: ['open'], severity: ['high'], search: 'checkout' }),
-        site,
-        { limit: 50, offset: 10 },
-      ),
-    ).toEqual({
+    expect(buildIssueListQuery(listOptions({ status: ['open'], severity: ['high'], search: 'checkout' }), site, { limit: 50, offset: 10 })).toEqual({
       domain: 'acme.com',
       limit: 50,
       offset: 10,
@@ -215,11 +204,10 @@ describe('buildIssueListQuery', () => {
 
   it('sends neither when several were given, because the API takes only one', async () => {
     const site = await resolveSite({ site: 'acme.com' });
-    const query = buildIssueListQuery(
-      listOptions({ severity: ['high', 'critical'], status: ['open', 'in_progress'] }),
-      site,
-      { limit: 100, offset: 0 },
-    );
+    const query = buildIssueListQuery(listOptions({ severity: ['high', 'critical'], status: ['open', 'in_progress'] }), site, {
+      limit: 100,
+      offset: 0,
+    });
 
     expect(query.severity).toBeUndefined();
     expect(query.status).toBeUndefined();
@@ -284,11 +272,7 @@ describe('issue list', () => {
   });
 
   it('matches several severities on this machine and says so', async () => {
-    state.issues = [
-      issue('iss_1', { severity: 'critical' }),
-      issue('iss_2', { severity: 'low' }),
-      issue('iss_3', { severity: 'high' }),
-    ];
+    state.issues = [issue('iss_1', { severity: 'critical' }), issue('iss_2', { severity: 'low' }), issue('iss_3', { severity: 'high' })];
     state.total = 3;
 
     await run(['issue', 'list', '--severity', 'high', '--severity', 'critical']);
@@ -439,9 +423,7 @@ describe('issue status', () => {
 
     await run(['issue', 'status', 'iss_4f2', 'in-progress']);
 
-    expect(state.patched).toEqual([
-      { id: 'iss_4f2', body: { status: 'in_progress' }, selector: { domain: 'acme.com' } },
-    ]);
+    expect(state.patched).toEqual([{ id: 'iss_4f2', body: { status: 'in_progress' }, selector: { domain: 'acme.com' } }]);
     expect(stdout).toContain('is now in_progress');
   });
 
@@ -459,12 +441,7 @@ describe('tailEvents', () => {
   it('reports every issue as new on the first poll', () => {
     const state = newTailState();
 
-    expect(
-      tailEvents([first], state, { severities: [], newOnly: false }).map((event) => [
-        event.kind,
-        event.delta,
-      ]),
-    ).toEqual([['new', 0]]);
+    expect(tailEvents([first], state, { severities: [], newOnly: false }).map((event) => [event.kind, event.delta])).toEqual([['new', 0]]);
   });
 
   it('stays quiet while lastSeenAt has not moved', () => {
@@ -479,12 +456,7 @@ describe('tailEvents', () => {
     tailEvents([first], state, { severities: [], newOnly: false });
 
     const again = { ...first, sessionsCount: 412, lastSeenAt: '2026-09-18T09:43:00.000Z' };
-    expect(
-      tailEvents([again], state, { severities: [], newOnly: false }).map((event) => [
-        event.kind,
-        event.delta,
-      ]),
-    ).toEqual([['recurred', 12]]);
+    expect(tailEvents([again], state, { severities: [], newOnly: false }).map((event) => [event.kind, event.delta])).toEqual([['recurred', 12]]);
   });
 
   it('skips recurrences under --new-only but still reports a fresh id', () => {
@@ -494,11 +466,7 @@ describe('tailEvents', () => {
     const again = { ...first, lastSeenAt: '2026-09-18T09:43:00.000Z' };
     const fresh = issue('iss_2');
 
-    expect(
-      tailEvents([again, fresh], state, { severities: [], newOnly: true }).map(
-        (event) => event.issue.id,
-      ),
-    ).toEqual(['iss_2']);
+    expect(tailEvents([again, fresh], state, { severities: [], newOnly: true }).map((event) => event.issue.id)).toEqual(['iss_2']);
   });
 
   it('drops severities outside the requested set only when several were given', () => {
@@ -509,12 +477,10 @@ describe('tailEvents', () => {
       tailEvents([low, critical], newTailState(), {
         severities: ['high', 'critical'],
         newOnly: false,
-      }).map((event) => event.issue.id),
+      }).map((event) => event.issue.id)
     ).toEqual(['iss_crit']);
 
-    expect(
-      tailEvents([low, critical], newTailState(), { severities: ['critical'], newOnly: false }),
-    ).toHaveLength(2);
+    expect(tailEvents([low, critical], newTailState(), { severities: ['critical'], newOnly: false })).toHaveLength(2);
   });
 });
 
@@ -530,9 +496,7 @@ describe('issue tail', () => {
     const issues = program.commands.find((command) => command.name() === 'issue') as Command;
     const tail = issues.commands.find((command) => command.name() === 'tail') as Command;
 
-    expect(tail.options.map((option) => option.long)).toEqual(
-      expect.arrayContaining(['--site', '--severity', '--interval', '--exec', '--new-only']),
-    );
+    expect(tail.options.map((option) => option.long)).toEqual(expect.arrayContaining(['--site', '--severity', '--interval', '--exec', '--new-only']));
     expect(tail.opts().interval).toBe('120');
   });
 });

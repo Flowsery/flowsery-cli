@@ -48,10 +48,7 @@ export function registerOpenCommand(program: Command): void {
       const target = TARGETS[name];
 
       if (!target) {
-        throw usageError(
-          `There is nothing to open called "${what}".`,
-          `Targets: ${Object.keys(TARGETS).join(', ')}`,
-        );
+        throw usageError(`There is nothing to open called "${what}".`, `Targets: ${Object.keys(TARGETS).join(', ')}`);
       }
       if (target.needsId && id === undefined) {
         throw usageError(`open ${name} needs an id.`, `${PRODUCT.binName} open ${name} <id>`);

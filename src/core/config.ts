@@ -216,7 +216,8 @@ function parseNonEmpty(key: string): (raw: string) => string {
 function formatValue(value: unknown): string {
   if (value === undefined || value === null) return '';
   if (Array.isArray(value)) return value.join(',');
-  return String(value);
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return JSON.stringify(value);
 }
 
 export const CONFIG_KEYS: Record<string, ConfigKeyDefinition> = {
@@ -363,10 +364,7 @@ export function listConfigValues(profileName?: string): { profile: string; entri
     key: definition.key,
     scope: definition.scope,
     description: definition.description,
-    value:
-      definition.scope === 'global'
-        ? config[definition.key]
-        : config.profiles[name]?.[definition.key],
+    value: definition.scope === 'global' ? config[definition.key] : config.profiles[name]?.[definition.key],
   }));
   return { profile: name, entries };
 }
@@ -387,10 +385,7 @@ export function resolveProfileName(options: ResolveProfileOptions = globalOption
   return current || 'default';
 }
 
-export function resolveApiUrl(
-  options: ResolveProfileOptions = globalOptions,
-  storedApiUrl?: string,
-): { url: string; source: ApiUrlSource } {
+export function resolveApiUrl(options: ResolveProfileOptions = globalOptions, storedApiUrl?: string): { url: string; source: ApiUrlSource } {
   const fromFlag = options.apiUrl?.trim();
   if (fromFlag) return { url: normalizeApiUrl(fromFlag, '--api-url'), source: 'flag' };
   const fromEnv = env('API_URL');

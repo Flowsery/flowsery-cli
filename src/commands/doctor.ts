@@ -62,12 +62,7 @@ function checkNode(): Check {
   const current = process.versions.node;
   return compareSemver(current, NODE_FLOOR) >= 0
     ? check('node', 'pass', `v${current} (>= ${NODE_FLOOR})`)
-    : check(
-        'node',
-        'fail',
-        `v${current} is below ${NODE_FLOOR}`,
-        'Install Node 22.12 or newer from https://nodejs.org',
-      );
+    : check('node', 'fail', `v${current} is below ${NODE_FLOOR}`, 'Install Node 22.12 or newer from https://nodejs.org');
 }
 
 async function checkRelease(): Promise<Check> {
@@ -120,12 +115,7 @@ function checkCredentials(): Check {
   const mode = credentialsMode() ?? 0;
   const printable = mode.toString(8).padStart(4, '0');
   if (process.platform !== 'win32' && (mode & 0o077) !== 0) {
-    return check(
-      'credentials',
-      'fail',
-      `${path} is mode ${printable}, other users can read your token`,
-      `chmod 600 ${path}`,
-    );
+    return check('credentials', 'fail', `${path} is mode ${printable}, other users can read your token`, `chmod 600 ${path}`);
   }
   return check('credentials', 'pass', `${path} (${printable})`);
 }
@@ -143,18 +133,11 @@ export function websitesFromPayload(body: unknown): Website[] | undefined {
   const data = (body as { data?: unknown }).data;
   if (!Array.isArray(data)) return undefined;
   return data.filter(
-    (entry): entry is Website =>
-      typeof entry === 'object' &&
-      entry !== null &&
-      typeof (entry as { domain?: unknown }).domain === 'string',
+    (entry): entry is Website => typeof entry === 'object' && entry !== null && typeof (entry as { domain?: unknown }).domain === 'string'
   );
 }
 
-export function checkWebsite(
-  preferred: string | undefined,
-  kind: 'workspace' | 'website',
-  websites: Website[] | undefined,
-): Check | null {
+export function checkWebsite(preferred: string | undefined, kind: 'workspace' | 'website', websites: Website[] | undefined): Check | null {
   if (kind === 'website') {
     return preferred === undefined
       ? check('website', 'pass', 'the website key selects the website; no default needed')
@@ -162,7 +145,7 @@ export function checkWebsite(
           'website',
           'warn',
           `config defaultWebsite "${preferred}" is ignored, this is a ${PRODUCT.tokenPrefixes[1]} key`,
-          `${PRODUCT.binName} config unset defaultWebsite`,
+          `${PRODUCT.binName} config unset defaultWebsite`
         );
   }
 
@@ -181,25 +164,19 @@ export function checkWebsite(
       'website',
       'warn',
       `no default website set (${websites.length} available${preview === '' ? '' : `: ${preview}`})`,
-      websites.length > 0
-        ? `${PRODUCT.binName} config set defaultWebsite ${websites[0].domain}`
-        : `${PRODUCT.binName} open dashboard`,
+      websites.length > 0 ? `${PRODUCT.binName} config set defaultWebsite ${websites[0].domain}` : `${PRODUCT.binName} open dashboard`
     );
   }
 
   const needle = normalizeSiteValue(preferred).toLowerCase();
-  const found = websites.find(
-    (website) => website.domain.toLowerCase() === needle || website.id.toLowerCase() === needle,
-  );
+  const found = websites.find((website) => website.domain.toLowerCase() === needle || website.id.toLowerCase() === needle);
 
   return found === undefined
     ? check(
         'website',
         'fail',
         `config defaultWebsite "${preferred}" is not in this workspace`,
-        websites.length > 0
-          ? `${PRODUCT.binName} config set defaultWebsite ${websites[0].domain}`
-          : `${PRODUCT.binName} site list`,
+        websites.length > 0 ? `${PRODUCT.binName} config set defaultWebsite ${websites[0].domain}` : `${PRODUCT.binName} site list`
       )
     : check('website', 'pass', `${found.domain} (${found.timezone}, ${found.currency})`);
 }
@@ -226,9 +203,7 @@ async function pingApi(apiUrl: string, token: string | undefined): Promise<PingR
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return {
-      checks: [
-        check('api', 'fail', `${apiUrl} unreachable: ${reason}`, 'Check your network, a proxy, or --api-url'),
-      ],
+      checks: [check('api', 'fail', `${apiUrl} unreachable: ${reason}`, 'Check your network, a proxy, or --api-url')],
       websites: undefined,
     };
   }
@@ -237,14 +212,7 @@ async function pingApi(apiUrl: string, token: string | undefined): Promise<PingR
   const checks: Check[] = [];
 
   if (response.status === 401 || response.status === 403) {
-    checks.push(
-      check(
-        'api',
-        'fail',
-        `${apiUrl} answered ${response.status}, the token was rejected`,
-        `${PRODUCT.binName} login`,
-      ),
-    );
+    checks.push(check('api', 'fail', `${apiUrl} answered ${response.status}, the token was rejected`, `${PRODUCT.binName} login`));
   } else if (!response.ok) {
     checks.push(check('api', 'fail', `${apiUrl} answered ${response.status}`));
   } else {
@@ -271,9 +239,9 @@ async function pingApi(apiUrl: string, token: string | undefined): Promise<PingR
             'clock',
             'fail',
             `this machine is ${size}s ${skew > 0 ? 'ahead of' : 'behind'} the server`,
-            'Turn on network time sync on this machine',
+            'Turn on network time sync on this machine'
           )
-        : check('clock', 'pass', `${size}s from the server clock`),
+        : check('clock', 'pass', `${size}s from the server clock`)
     );
   } else {
     checks.push(check('clock', 'warn', 'the API sent no Date header'));
@@ -291,9 +259,7 @@ async function pingApi(apiUrl: string, token: string | undefined): Promise<PingR
   }
 
   if (websites !== undefined) {
-    checks.push(
-      check('websites', websites.length === 0 ? 'warn' : 'pass', `${websites.length} visible to this token`),
-    );
+    checks.push(check('websites', websites.length === 0 ? 'warn' : 'pass', `${websites.length} visible to this token`));
   }
 
   return { checks, websites };
@@ -327,13 +293,7 @@ export function registerDoctorCommand(program: Command): void {
     .description('check this machine, the config files, the API and the default website')
     .action(async () => {
       const globals = getGlobalOptions();
-      const checks: Check[] = [
-        checkNode(),
-        await checkRelease(),
-        checkConfigDir(),
-        checkConfigFile(),
-        checkCredentials(),
-      ];
+      const checks: Check[] = [checkNode(), await checkRelease(), checkConfigDir(), checkConfigFile(), checkCredentials()];
 
       let token: string | undefined;
       let apiUrl = resolveApiUrl().url;
@@ -347,25 +307,13 @@ export function registerDoctorCommand(program: Command): void {
         apiUrl = profile.apiUrl;
         profileName = profile.name;
         kind = tokenKindOf(profile.token);
-        preferred =
-          typeof profile.defaults.defaultWebsite === 'string' ? profile.defaults.defaultWebsite : undefined;
+        preferred = typeof profile.defaults.defaultWebsite === 'string' ? profile.defaults.defaultWebsite : undefined;
         checks.push(
-          check(
-            'token',
-            'pass',
-            `${redactToken(profile.token)} ${describeTokenKind(kind)}, from ${describeTokenSource(profile.tokenSource)}`,
-          ),
+          check('token', 'pass', `${redactToken(profile.token)} ${describeTokenKind(kind)}, from ${describeTokenSource(profile.tokenSource)}`)
         );
       } catch (error) {
         profileName = globals.profile ?? profileName;
-        checks.push(
-          check(
-            'token',
-            'fail',
-            error instanceof Error ? error.message : String(error),
-            `${PRODUCT.binName} login`,
-          ),
-        );
+        checks.push(check('token', 'fail', error instanceof Error ? error.message : String(error), `${PRODUCT.binName} login`));
       }
 
       checks.push(check('api url', 'pass', `${apiUrl} (from ${describeApiUrlSource(resolveApiUrl().source)})`));
@@ -400,11 +348,7 @@ export function registerDoctorCommand(program: Command): void {
         if (entry.fix) print(`    ${' '.repeat(width)}  ${dim(`fix: ${entry.fix}`)}`);
       }
       print('');
-      print(
-        failures.length === 0
-          ? 'No problems found.'
-          : `${failures.length} ${failures.length === 1 ? 'problem' : 'problems'} found.`,
-      );
+      print(failures.length === 0 ? 'No problems found.' : `${failures.length} ${failures.length === 1 ? 'problem' : 'problems'} found.`);
 
       if (failures.length > 0) process.exitCode = ExitCode.GENERIC;
     });

@@ -45,12 +45,7 @@ export type BreakdownAlias = (typeof BREAKDOWN_ALIASES)[number];
 export const ANALYTICS_INTERVALS = ['hour', 'day', 'week', 'month'] as const;
 export type AnalyticsInterval = (typeof ANALYTICS_INTERVALS)[number];
 
-export const ISSUE_STATUSES = [
-  'open',
-  'in_progress',
-  'resolved',
-  'suspended',
-] as const;
+export const ISSUE_STATUSES = ['open', 'in_progress', 'resolved', 'suspended'] as const;
 export type IssueStatus = (typeof ISSUE_STATUSES)[number];
 
 export const ISSUE_SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
@@ -120,10 +115,7 @@ export type FilterQuery = {
   [Name in `filter_${FilterName}`]?: string;
 };
 
-export type ReportQuery = WebsiteSelector &
-  TimeRangeQuery &
-  PageQuery &
-  FilterQuery;
+export type ReportQuery = WebsiteSelector & TimeRangeQuery & PageQuery & FilterQuery;
 
 export type TimeseriesQuery = ReportQuery & {
   interval?: AnalyticsInterval;

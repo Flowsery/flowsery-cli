@@ -1,4 +1,4 @@
-import pc from "picocolors";
+import pc from 'picocolors';
 
 export interface ColorDetectionInput {
   noColor?: boolean;
@@ -18,10 +18,10 @@ export function detectColorEnabled(input: ColorDetectionInput = {}): boolean {
   if (isSet(env.NO_COLOR)) return false;
   const force = env.FORCE_COLOR;
   if (force !== undefined) {
-    if (force === "" || force === "0" || force.toLowerCase() === "false") return false;
+    if (force === '' || force === '0' || force.toLowerCase() === 'false') return false;
     return true;
   }
-  if (env.TERM === "dumb") return false;
+  if (env.TERM === 'dumb') return false;
   return input.isTTY ?? Boolean(process.stdout.isTTY);
 }
 
@@ -35,7 +35,7 @@ export function isColorEnabled(): boolean {
 }
 
 export function stripAnsi(value: string): string {
-  return value.replace(ANSI_PATTERN, "");
+  return value.replace(ANSI_PATTERN, '');
 }
 
 export function dim(value: string): string {
@@ -71,5 +71,5 @@ export function underline(value: string): string {
 }
 
 function isSet(value: string | undefined): boolean {
-  return value !== undefined && value !== "";
+  return value !== undefined && value !== '';
 }

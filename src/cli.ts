@@ -15,7 +15,7 @@ function isBelow(current: string, floor: string): boolean {
 if (isBelow(process.versions.node, NODE_FLOOR)) {
   process.stderr.write(
     `flowsery needs Node ${NODE_FLOOR} or newer, this is Node ${process.versions.node}. ` +
-      'Install a current Node from https://nodejs.org and try again.\n',
+      'Install a current Node from https://nodejs.org and try again.\n'
   );
   process.exit(2);
 }
@@ -44,19 +44,7 @@ const GLOBAL_OPTION_SPECS: Array<[flags: string, description: string]> = [
   ['--full-ids', 'print identifiers in full instead of truncating'],
 ];
 
-const GLOBAL_KEYS = [
-  'profile',
-  'json',
-  'quiet',
-  'color',
-  'debug',
-  'apiUrl',
-  'token',
-  'yes',
-  'input',
-  'lang',
-  'fullIds',
-] as const;
+const GLOBAL_KEYS = ['profile', 'json', 'quiet', 'color', 'debug', 'apiUrl', 'token', 'yes', 'input', 'lang', 'fullIds'] as const;
 
 const VALUE_TAKING_GLOBALS = new Set(['-p', '--profile', '--api-url', '--token', '--lang']);
 
@@ -138,9 +126,7 @@ function wantsEverything(argv: string[], token: string | undefined): boolean {
 
 async function registerCommands(target: Command, argv: string[]): Promise<void> {
   const token = firstCommandToken(argv);
-  const wanted = wantsEverything(argv, token)
-    ? MODULES
-    : MODULES.filter((entry) => entry.names.includes(token as string));
+  const wanted = wantsEverything(argv, token) ? MODULES : MODULES.filter((entry) => entry.names.includes(token as string));
   for (const entry of wanted) {
     const register = await entry.load();
     register(target);

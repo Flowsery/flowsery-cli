@@ -100,10 +100,7 @@ export interface MapOptions extends SiteOption, PageOption {}
 export function normalizeInterval(value: string): AnalyticsInterval {
   const interval = value.trim().toLowerCase();
   if (!(ANALYTICS_INTERVALS as readonly string[]).includes(interval)) {
-    throw usageError(
-      `Unknown interval "${value}".`,
-      `valid intervals: ${ANALYTICS_INTERVALS.join(', ')}`,
-    );
+    throw usageError(`Unknown interval "${value}".`, `valid intervals: ${ANALYTICS_INTERVALS.join(', ')}`);
   }
   return interval as AnalyticsInterval;
 }
@@ -134,10 +131,7 @@ export function resolveBreakdownTarget(value: string): BreakdownTarget {
     };
   }
 
-  throw usageError(
-    `Unknown breakdown "${value}".`,
-    `named routes: ${BREAKDOWN_ALIASES.join(', ')}\ndimensions: ${BREAKDOWN_DIMENSIONS.join(', ')}`,
-  );
+  throw usageError(`Unknown breakdown "${value}".`, `named routes: ${BREAKDOWN_ALIASES.join(', ')}\ndimensions: ${BREAKDOWN_DIMENSIONS.join(', ')}`);
 }
 
 export function bar(value: number, max: number, width = BAR_WIDTH): string {
@@ -153,8 +147,7 @@ export function shareOf(row: BreakdownRow, total: number): number | null {
   return Math.round((row.visitors / total) * 10000) / 100;
 }
 
-const hasRevenue = (rows: readonly BreakdownRow[]): boolean =>
-  rows.some((row) => row.revenue !== undefined && row.revenue !== 0);
+const hasRevenue = (rows: readonly BreakdownRow[]): boolean => rows.some((row) => row.revenue !== undefined && row.revenue !== 0);
 
 const runOverview = async (options: ReportOptions): Promise<void> => {
   const site = await resolveSite(options);
@@ -198,8 +191,8 @@ const runOverview = async (options: ReportOptions): Promise<void> => {
     print();
     print(
       `  KPI  ${count(overview.kpiValue, 2)}  ${dim(
-        `(${money(overview.kpiPerVisitor, currency)} / visitor, ${percent(overview.kpiConversionRate)})`,
-      )}`,
+        `(${money(overview.kpiPerVisitor, currency)} / visitor, ${percent(overview.kpiConversionRate)})`
+      )}`
     );
   }
 
@@ -217,10 +210,7 @@ const TIMESERIES_COLUMNS = (currency: string, maxVisitors: number): Column<Times
 
 const runTimeseries = async (options: TimeseriesOptions): Promise<void> => {
   if (options.all === true) {
-    throw usageError(
-      '--all does not apply to stats timeseries.',
-      'The API ignores paging here and returns every bucket in the window.',
-    );
+    throw usageError('--all does not apply to stats timeseries.', 'The API ignores paging here and returns every bucket in the window.');
   }
   if (options.limit !== undefined || options.offset !== undefined) {
     warn('stats timeseries ignores --limit and --offset, and so does the API.');
@@ -229,9 +219,7 @@ const runTimeseries = async (options: TimeseriesOptions): Promise<void> => {
   const site = await resolveSite(options);
   const range = resolveRange(options);
   const query = buildReportQuery(options, site);
-  const response = await withProgress('Loading timeseries…', () =>
-    getTimeseries({ ...query, interval: options.interval }),
-  );
+  const response = await withProgress('Loading timeseries…', () => getTimeseries({ ...query, interval: options.interval }));
 
   if (isMachine()) {
     printResult('stats.timeseries', response.data, {
@@ -282,9 +270,7 @@ const runRealtime = async (options: SiteOption): Promise<void> => {
 };
 
 const visitorWhere = (visitor: RealtimeMapVisitor): string => {
-  const parts = [visitor.city, visitor.countryCode ?? visitor.country].filter(
-    (part): part is string => typeof part === 'string' && part !== '',
-  );
+  const parts = [visitor.city, visitor.countryCode ?? visitor.country].filter((part): part is string => typeof part === 'string' && part !== '');
   return parts.length === 0 ? 'Unknown' : parts.join(', ');
 };
 
@@ -333,12 +319,7 @@ const runMap = async (options: MapOptions): Promise<void> => {
   hint(`the API caps this endpoint at ${MAP_LIMIT} visitors, most recent first.`);
 };
 
-const BREAKDOWN_COLUMNS = (
-  header: string,
-  total: number,
-  currency: string,
-  revenue: boolean,
-): Column<BreakdownRow>[] => [
+const BREAKDOWN_COLUMNS = (header: string, total: number, currency: string, revenue: boolean): Column<BreakdownRow>[] => [
   { header, value: (row) => row.value },
   { header: 'VISITORS', align: 'right', value: (row) => count(row.visitors) },
   { header: 'SHARE', align: 'right', value: (row) => percent(shareOf(row, total), 1) },
@@ -369,18 +350,14 @@ const runBreakdown = async (dimension: string, options: ReportOptions): Promise<
       offset: paging.offset,
       maxPages: MAX_PAGES,
       fetchPage: async (page) => {
-        const response = await withProgress(`Loading ${target.name}…`, () =>
-          target.fetch({ ...base, limit: page.limit, offset: page.offset }),
-        );
+        const response = await withProgress(`Loading ${target.name}…`, () => target.fetch({ ...base, limit: page.limit, offset: page.offset }));
         total = response.pagination.total;
         return { items: response.data, total: response.pagination.total };
       },
     });
     rows = paged.items;
   } else {
-    const response = await withProgress(`Loading ${target.name}…`, () =>
-      target.fetch({ ...base, limit: paging.limit, offset: paging.offset }),
-    );
+    const response = await withProgress(`Loading ${target.name}…`, () => target.fetch({ ...base, limit: paging.limit, offset: paging.offset }));
     total = response.pagination.total;
     rows = response.data;
   }
@@ -407,10 +384,7 @@ const runBreakdown = async (dimension: string, options: ReportOptions): Promise<
 
   const revenue = hasRevenue(rows);
   const visitorTotal = rows.reduce((sum, row) => sum + row.visitors, 0);
-  printTable(
-    rows,
-    BREAKDOWN_COLUMNS(target.header, visitorTotal, revenue ? await siteCurrency(site) : 'USD', revenue),
-  );
+  printTable(rows, BREAKDOWN_COLUMNS(target.header, visitorTotal, revenue ? await siteCurrency(site) : 'USD', revenue));
   print();
   pagingFooter(rows.length, total, paging, 'rows', `${PRODUCT.binName} breakdown ${target.name}`);
   hint('"Unknown" and "Direct/None" are returned for NULL or empty columns, and work as filter values.');
@@ -419,39 +393,21 @@ const runBreakdown = async (dimension: string, options: ReportOptions): Promise<
 export function registerStatsCommands(program: Command): void {
   const stats = program.command('stats').description('traffic, revenue and realtime figures');
 
-  withQueryFlags(
-    stats.command('overview').description('one row of totals for the window'),
-  ).action(async (options: ReportOptions) => {
+  withQueryFlags(stats.command('overview').description('one row of totals for the window')).action(async (options: ReportOptions) => {
     await runOverview(options);
   });
 
-  withReportFlags(
-    stats
-      .command('timeseries')
-      .alias('series')
-      .description('one row per bucket, with a bar per row; --limit and --offset are ignored'),
-  )
-    .option(
-      '--interval <interval>',
-      `bucket size: ${ANALYTICS_INTERVALS.join(', ')}`,
-      normalizeInterval,
-      'day' as AnalyticsInterval,
-    )
+  withReportFlags(stats.command('timeseries').alias('series').description('one row per bucket, with a bar per row; --limit and --offset are ignored'))
+    .option('--interval <interval>', `bucket size: ${ANALYTICS_INTERVALS.join(', ')}`, normalizeInterval, 'day' as AnalyticsInterval)
     .action(async (options: TimeseriesOptions) => {
       await runTimeseries(options);
     });
 
-  withSite(stats.command('realtime').alias('now').description('visitors in the last five minutes')).action(
-    async (options: SiteOption) => {
-      await runRealtime(options);
-    },
-  );
+  withSite(stats.command('realtime').alias('now').description('visitors in the last five minutes')).action(async (options: SiteOption) => {
+    await runRealtime(options);
+  });
 
-  withSite(
-    stats
-      .command('map')
-      .description(`the visitors on the site right now, most recent first, capped at ${MAP_LIMIT}`),
-  )
+  withSite(stats.command('map').description(`the visitors on the site right now, most recent first, capped at ${MAP_LIMIT}`))
     .option('--limit <n>', `rows to print, 1..${MAP_LIMIT}`)
     .option('--offset <n>', 'rows to skip')
     .option('--all', 'print every visitor the endpoint returned')
@@ -463,7 +419,7 @@ export function registerStatsCommands(program: Command): void {
     program
       .command('breakdown')
       .argument('<dimension>', `one of ${BREAKDOWN_ALIASES.join(', ')} or a dimension name`)
-      .description('visitors and revenue grouped by one dimension'),
+      .description('visitors and revenue grouped by one dimension')
   ).action(async (dimension: string, options: ReportOptions) => {
     await runBreakdown(dimension, options);
   });

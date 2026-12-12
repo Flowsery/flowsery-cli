@@ -1,16 +1,7 @@
 import type { Command } from 'commander';
 import { readFile } from 'node:fs/promises';
 
-import {
-  CliError,
-  ExitCode,
-  PRODUCT,
-  httpStatusToExitCode,
-  resolveLanguage,
-  resolveProfile,
-  usageError,
-  userAgent,
-} from '../core/index.js';
+import { CliError, ExitCode, PRODUCT, httpStatusToExitCode, resolveLanguage, resolveProfile, usageError, userAgent } from '../core/index.js';
 
 const METHODS = ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD'];
 const TIMEOUT_MS = 120_000;
@@ -28,10 +19,7 @@ function parseQuery(pairs: string[]): URLSearchParams {
   for (const pair of pairs) {
     const index = pair.indexOf('=');
     if (index <= 0) {
-      throw usageError(
-        `--query expects key=value, got "${pair}".`,
-        `${PRODUCT.binName} api /issues --query status=open --query limit=5`,
-      );
+      throw usageError(`--query expects key=value, got "${pair}".`, `${PRODUCT.binName} api /issues --query status=open --query limit=5`);
     }
     params.append(pair.slice(0, index), pair.slice(index + 1));
   }
@@ -47,7 +35,7 @@ function parseHeaders(pairs: string[]): Record<string, string> {
     if (name.toLowerCase() === 'authorization') {
       throw usageError(
         'Authorization comes from the resolved profile and cannot be overridden.',
-        'Use --token or --profile to change which token is sent.',
+        'Use --token or --profile to change which token is sent.'
       );
     }
     headers[name] = pair.slice(index + 1).trim();
@@ -55,11 +43,7 @@ function parseHeaders(pairs: string[]): Record<string, string> {
   return headers;
 }
 
-async function resolveBody(
-  data: string | undefined,
-  dataFile: string | undefined,
-  method: string,
-): Promise<string | undefined> {
+async function resolveBody(data: string | undefined, dataFile: string | undefined, method: string): Promise<string | undefined> {
   if (data !== undefined && dataFile !== undefined) {
     throw usageError('Pass either --data or --data-file, not both.');
   }
@@ -108,7 +92,7 @@ export function registerApiCommand(program: Command): void {
           dataFile?: string;
           header: string[];
           include?: boolean;
-        },
+        }
       ) => {
         let method = options.method.toUpperCase();
         let path = first;
@@ -126,7 +110,7 @@ export function registerApiCommand(program: Command): void {
         if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) {
           throw usageError(
             'api takes a path, not a URL.',
-            `This CLI only ever talks to the resolved API host. Try: ${PRODUCT.binName} api /overview`,
+            `This CLI only ever talks to the resolved API host. Try: ${PRODUCT.binName} api /overview`
           );
         }
 
@@ -155,15 +139,15 @@ export function registerApiCommand(program: Command): void {
             signal: AbortSignal.timeout(TIMEOUT_MS),
           });
         } catch (error) {
-          throw new CliError(
-            `Could not reach ${profile.apiUrl}: ${error instanceof Error ? error.message : String(error)}`,
-            { exitCode: ExitCode.NETWORK, cause: error },
-          );
+          throw new CliError(`Could not reach ${profile.apiUrl}: ${error instanceof Error ? error.message : String(error)}`, {
+            exitCode: ExitCode.NETWORK,
+            cause: error,
+          });
         }
 
         if (options.include) {
           process.stderr.write(`HTTP ${response.status} ${response.statusText}\n`);
-          for (const [name, value] of [...response.headers].sort()) {
+          for (const [name, value] of [...response.headers].sort(([a], [b]) => (a === b ? 0 : a < b ? -1 : 1))) {
             process.stderr.write(`${name}: ${value}\n`);
           }
           process.stderr.write('\n');
@@ -199,6 +183,6 @@ export function registerApiCommand(program: Command): void {
           }
         }
         process.stdout.write(out.endsWith('\n') ? out : `${out}\n`);
-      },
+      }
     );
 }

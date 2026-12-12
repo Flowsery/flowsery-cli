@@ -1,14 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ResolvedProfile } from '../../src/core/config.js';
-import {
-  buildUrl,
-  configureHttp,
-  getLastRateLimit,
-  parseRetryAfter,
-  request,
-  resetHttp,
-  timeoutForRequest,
-} from '../../src/core/http.js';
+import { buildUrl, configureHttp, getLastRateLimit, parseRetryAfter, request, resetHttp, timeoutForRequest } from '../../src/core/http.js';
 
 const profile: ResolvedProfile = {
   name: 'default',
@@ -55,9 +47,7 @@ describe('buildUrl', () => {
       cursor: undefined,
       after: null,
     });
-    expect(url).toBe(
-      'https://analytics.example.test/analytics/api/v1/breakdown?dimension=browser&dimension=os&limit=20&all=false',
-    );
+    expect(url).toBe('https://analytics.example.test/analytics/api/v1/breakdown?dimension=browser&dimension=os&limit=20&all=false');
   });
 });
 
@@ -120,8 +110,8 @@ describe('request', () => {
             'ratelimit-reset': '41',
             'ratelimit-policy': '600;w=60',
           },
-        },
-      ),
+        }
+      )
     );
     await request({ method: 'GET', path: '/websites' });
     expect(getLastRateLimit()).toEqual({ limit: 600, remaining: 598, reset: 41, policy: '600;w=60' });
@@ -133,7 +123,7 @@ describe('request', () => {
         new Response('{"message":"Too many requests"}', {
           status: 429,
           headers: { 'content-type': 'application/json', 'retry-after': '2' },
-        }),
+        })
       )
       .mockResolvedValueOnce(jsonResponse({ data: ['ok'] }));
 
@@ -149,7 +139,7 @@ describe('request', () => {
       new Response('{"message":"Too many requests"}', {
         status: 429,
         headers: { 'content-type': 'application/json', 'retry-after': '2' },
-      }),
+      })
     );
 
     await expect(request({ method: 'POST', path: '/timeseries', body: {} })).rejects.toMatchObject({ status: 429 });
@@ -174,7 +164,7 @@ describe('request', () => {
       new Response(JSON.stringify({ message: ['name must be a string', 'name should not be empty'] }), {
         status: 400,
         headers: { 'content-type': 'application/json', 'x-request-id': 'req_123' },
-      }),
+      })
     );
 
     await expect(request({ method: 'POST', path: '/timeseries', body: {} })).rejects.toMatchObject({

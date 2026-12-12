@@ -93,10 +93,7 @@ export function normalizeStatus(value: string): IssueStatus {
 export function normalizeSeverity(value: string): IssueSeverity {
   const severity = value.trim().toLowerCase();
   if (!(ISSUE_SEVERITIES as readonly string[]).includes(severity)) {
-    throw usageError(
-      `Unknown issue severity "${value}".`,
-      `valid severities: ${ISSUE_SEVERITIES.join(', ')}`,
-    );
+    throw usageError(`Unknown issue severity "${value}".`, `valid severities: ${ISSUE_SEVERITIES.join(', ')}`);
   }
   return severity as IssueSeverity;
 }
@@ -109,24 +106,16 @@ export function normalizeSort(value: string): IssueSortKey {
   return sort as IssueSortKey;
 }
 
-export const collectStatus = (value: string, previous: IssueStatus[] = []): IssueStatus[] => [
-  ...previous,
-  normalizeStatus(value),
-];
+export const collectStatus = (value: string, previous: IssueStatus[] = []): IssueStatus[] => [...previous, normalizeStatus(value)];
 
-export const collectSeverity = (value: string, previous: IssueSeverity[] = []): IssueSeverity[] => [
-  ...previous,
-  normalizeSeverity(value),
-];
+export const collectSeverity = (value: string, previous: IssueSeverity[] = []): IssueSeverity[] => [...previous, normalizeSeverity(value)];
 
 export function assertSearch(value: string | undefined): string | undefined {
   if (value === undefined) return undefined;
   const search = value.trim();
   if (search === '') return undefined;
   if (search.length > ISSUE_SEARCH_MAX_LENGTH) {
-    throw usageError(
-      `--search may be at most ${ISSUE_SEARCH_MAX_LENGTH} characters, this one is ${search.length}.`,
-    );
+    throw usageError(`--search may be at most ${ISSUE_SEARCH_MAX_LENGTH} characters, this one is ${search.length}.`);
   }
   return search;
 }
@@ -141,16 +130,12 @@ export function assertNoReportingFlags(options: IssueListOptions): void {
   if (rejected.length > 0) {
     throw usageError(
       `issue list does not accept ${rejected.join(', ')}.`,
-      'The API declares these params and then ignores them, so a window here would return unfiltered data.',
+      'The API declares these params and then ignores them, so a window here would return unfiltered data.'
     );
   }
 }
 
-export function buildIssueListQuery(
-  options: IssueListOptions,
-  site: ResolvedSite,
-  page: { limit: number; offset: number },
-): IssueListQuery {
+export function buildIssueListQuery(options: IssueListOptions, site: ResolvedSite, page: { limit: number; offset: number }): IssueListQuery {
   const search = assertSearch(options.search);
   return {
     ...site.selector,
@@ -163,11 +148,7 @@ export function buildIssueListQuery(
   };
 }
 
-export function matchesLocalFilters(
-  issue: Issue,
-  statuses: readonly IssueStatus[],
-  severities: readonly IssueSeverity[],
-): boolean {
+export function matchesLocalFilters(issue: Issue, statuses: readonly IssueStatus[], severities: readonly IssueSeverity[]): boolean {
   if (statuses.length > 1 && !statuses.includes(issue.status)) return false;
   if (severities.length > 1 && !severities.includes(issue.severity)) return false;
   return true;
@@ -226,9 +207,7 @@ const runList = async (options: IssueListOptions): Promise<void> => {
       offset: paging.offset,
       maxPages: MAX_PAGES,
       fetchPage: async (page) => {
-        const response = await withProgress('Loading issues…', () =>
-          listIssues(buildIssueListQuery(options, site, page)),
-        );
+        const response = await withProgress('Loading issues…', () => listIssues(buildIssueListQuery(options, site, page)));
         total = response.pagination.total;
         counts = response.counts;
         return { items: response.data, total: response.pagination.total };
@@ -236,17 +215,13 @@ const runList = async (options: IssueListOptions): Promise<void> => {
     });
     issues = paged.items;
   } else {
-    const response = await withProgress('Loading issues…', () =>
-      listIssues(buildIssueListQuery(options, site, paging)),
-    );
+    const response = await withProgress('Loading issues…', () => listIssues(buildIssueListQuery(options, site, paging)));
     total = response.pagination.total;
     counts = response.counts;
     issues = response.data;
   }
 
-  const matched = issues.filter((issue) =>
-    matchesLocalFilters(issue, options.status, options.severity),
-  );
+  const matched = issues.filter((issue) => matchesLocalFilters(issue, options.status, options.severity));
 
   if (isMachine()) {
     printResult('issue.list', matched, {
@@ -267,9 +242,7 @@ const runList = async (options: IssueListOptions): Promise<void> => {
 
   printTable(matched, LIST_COLUMNS);
   print();
-  print(
-    `open ${count(counts.open)} · in progress ${count(counts.inProgress)} · resolved ${count(counts.resolved)}`,
-  );
+  print(`open ${count(counts.open)} · in progress ${count(counts.inProgress)} · resolved ${count(counts.resolved)}`);
   pagingFooter(matched.length, total, paging, 'issues', `${PRODUCT.binName} issue list`);
 
   if (matched.length < issues.length) {
@@ -303,21 +276,12 @@ const runGet = async (id: string, options: SiteOption): Promise<void> => {
     return;
   }
 
-  print(
-    `${issue.id} · ${paintSeverity(issue.severity)} · ${issue.status} · ${count(issue.sessionsCount)} sessions`,
-  );
+  print(`${issue.id} · ${paintSeverity(issue.severity)} · ${issue.status} · ${count(issue.sessionsCount)} sessions`);
   print(issue.title);
-  print(
-    dim(
-      `first seen ${formatAbsolute(new Date(issue.firstSeenAt), { withZone: false })} · last seen ${relative(issue.lastSeenAt)}`,
-    ),
-  );
+  print(dim(`first seen ${formatAbsolute(new Date(issue.firstSeenAt), { withZone: false })} · last seen ${relative(issue.lastSeenAt)}`));
 
   if (issue.externalTicketKey !== undefined) {
-    printKeyValues(
-      [['ticket', `${issue.externalTicketKey}  ${issue.externalTicketUrl ?? ''}`.trim()]],
-      '',
-    );
+    printKeyValues([['ticket', `${issue.externalTicketKey}  ${issue.externalTicketUrl ?? ''}`.trim()]], '');
   }
 
   if (issue.description.trim() !== '') {
@@ -337,9 +301,7 @@ const runGet = async (id: string, options: SiteOption): Promise<void> => {
     print();
     print('occurrences');
     for (const occurrence of [...issue.occurrences].sort((a, b) => a.atSeconds - b.atSeconds)) {
-      print(
-        `  +${occurrence.atSeconds.toFixed(1)}s  ${paintSeverity(occurrence.severity).padEnd(8)}  ${occurrence.description}`,
-      );
+      print(`  +${occurrence.atSeconds.toFixed(1)}s  ${paintSeverity(occurrence.severity).padEnd(8)}  ${occurrence.description}`);
     }
   }
 
@@ -354,9 +316,7 @@ const runGet = async (id: string, options: SiteOption): Promise<void> => {
         recording?.viewportWidth === undefined || recording.viewportHeight === undefined
           ? ''
           : `${recording.viewportWidth}×${recording.viewportHeight}`;
-      print(
-        `  ${formatId(session.recordingId).padEnd(14)}${at.padStart(8)}  ${duration.padStart(8)}  ${viewport}`,
-      );
+      print(`  ${formatId(session.recordingId).padEnd(14)}${at.padStart(8)}  ${duration.padStart(8)}  ${viewport}`);
     }
     hint('this endpoint sends no browser or OS for a session; open the recording to see them.');
   }
@@ -377,9 +337,7 @@ const runGet = async (id: string, options: SiteOption): Promise<void> => {
 const runStatus = async (id: string, status: string, options: SiteOption): Promise<void> => {
   const next = normalizeStatus(status);
   const site = await resolveSite(options);
-  const response = await withProgress('Updating the issue…', () =>
-    updateIssueStatus(id, { status: next }, site.selector),
-  );
+  const response = await withProgress('Updating the issue…', () => updateIssueStatus(id, { status: next }, site.selector));
 
   if (isMachine()) {
     printResult('issue.status', response.data);
@@ -408,7 +366,7 @@ export function newTailState(): TailState {
 export function tailEvents(
   issues: readonly Issue[],
   state: TailState,
-  options: { severities: readonly IssueSeverity[]; newOnly: boolean },
+  options: { severities: readonly IssueSeverity[]; newOnly: boolean }
 ): TailEvent[] {
   const events: TailEvent[] = [];
   for (const issue of issues) {
@@ -462,7 +420,7 @@ const runTail = async (options: IssueTailOptions): Promise<void> => {
   if (!Number.isFinite(intervalSeconds) || intervalSeconds < 5) {
     throw usageError(
       `--interval must be a number of seconds, at least 5, got "${options.interval}".`,
-      `Every poll spends from the rate limit; the default is ${TAIL_INTERVAL_SECONDS}s.`,
+      `Every poll spends from the rate limit; the default is ${TAIL_INTERVAL_SECONDS}s.`
     );
   }
 
@@ -470,9 +428,7 @@ const runTail = async (options: IssueTailOptions): Promise<void> => {
   const newOnly = options.newOnly === true;
 
   if (!isMachine()) {
-    print(
-      `Tailing ${site.label} issues, ${severityAtLeast(options.severity)}, every ${intervalSeconds}s. Ctrl-C to stop.`,
-    );
+    print(`Tailing ${site.label} issues, ${severityAtLeast(options.severity)}, every ${intervalSeconds}s. Ctrl-C to stop.`);
   }
 
   await poll<TailEvent>({
@@ -499,12 +455,9 @@ const runTail = async (options: IssueTailOptions): Promise<void> => {
       } else {
         const clock = formatAbsolute(new Date(), { withZone: false }).slice(11);
         const label = event.kind === 'new' ? cyan('NEW     ') : green('RECURRED');
-        const sessions =
-          event.kind === 'new'
-            ? `(${count(event.issue.sessionsCount)} sessions)`
-            : `(+${count(event.delta)} sessions)`;
+        const sessions = event.kind === 'new' ? `(${count(event.issue.sessionsCount)} sessions)` : `(+${count(event.delta)} sessions)`;
         print(
-          `${clock}  ${label}  ${paintSeverity(event.issue.severity).padEnd(8)}  ${formatId(event.issue.id).padEnd(14)}  ${event.issue.title}  ${dim(sessions)}`,
+          `${clock}  ${label}  ${paintSeverity(event.issue.severity).padEnd(8)}  ${formatId(event.issue.id).padEnd(14)}  ${event.issue.title}  ${dim(sessions)}`
         );
       }
       if (options.exec !== undefined) await runExec(options.exec, event);
@@ -513,10 +466,7 @@ const runTail = async (options: IssueTailOptions): Promise<void> => {
 };
 
 export function registerIssueCommands(program: Command): void {
-  const issue = program
-    .command('issue')
-    .alias('issues')
-    .description('AI-detected session issues');
+  const issue = program.command('issue').alias('issues').description('AI-detected session issues');
 
   withSite(issue.command('list').alias('ls').description('issues for one website'))
     .option('--status <status>', `filter by status, repeatable: ${ISSUE_STATUSES.join(', ')}`, collectStatus, [] as IssueStatus[])
@@ -534,11 +484,7 @@ export function registerIssueCommands(program: Command): void {
     });
 
   withSite(
-    issue
-      .command('get')
-      .alias('view')
-      .argument('<id>', 'issue id')
-      .description('one issue with its occurrences, sessions, ticket and comments'),
+    issue.command('get').alias('view').argument('<id>', 'issue id').description('one issue with its occurrences, sessions, ticket and comments')
   ).action(async (id: string, options: SiteOption) => {
     await runGet(id, options);
   });
@@ -548,17 +494,18 @@ export function registerIssueCommands(program: Command): void {
       .command('status')
       .argument('<id>', 'issue id')
       .argument('<status>', ISSUE_STATUSES.join(' | '))
-      .description('move one issue to another status'),
+      .description('move one issue to another status')
   ).action(async (id: string, status: string, options: SiteOption) => {
     await runStatus(id, status, options);
   });
 
-  withSite(
-    issue
-      .command('tail')
-      .description('follow issues that are new or happening again, and pipe them into a command'),
-  )
-    .option('--severity <severity>', `report only these severities, repeatable: ${ISSUE_SEVERITIES.join(', ')}`, collectSeverity, [] as IssueSeverity[])
+  withSite(issue.command('tail').description('follow issues that are new or happening again, and pipe them into a command'))
+    .option(
+      '--severity <severity>',
+      `report only these severities, repeatable: ${ISSUE_SEVERITIES.join(', ')}`,
+      collectSeverity,
+      [] as IssueSeverity[]
+    )
     .option('--interval <seconds>', 'seconds between polls', String(TAIL_INTERVAL_SECONDS))
     .option('--exec <command>', 'run this command per report, with FS_ID, FS_SEVERITY, FS_STATUS, FS_TITLE, FS_SESSIONS and FS_URL set')
     .option('--new-only', 'report only issues seen for the first time in this run')

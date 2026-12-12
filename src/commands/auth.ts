@@ -86,7 +86,7 @@ export function assertTokenShape(token: string): void {
       exitCode: ExitCode.AUTH,
       code: 'wrong_token_prefix',
       hint: `Create one at ${PRODUCT.tokensUrl}`,
-    },
+    }
   );
 }
 
@@ -166,9 +166,7 @@ export function registerAuthCommands(program: Command): void {
       ]);
 
       if (kind === 'website') {
-        warn(
-          `${WEBSITE_PREFIX} keys are scoped to one website, so --site and defaultWebsite are ignored for this profile.`,
-        );
+        warn(`${WEBSITE_PREFIX} keys are scoped to one website, so --site and defaultWebsite are ignored for this profile.`);
       }
       if (kind === 'workspace' && websites.length > 1) {
         hint(`pick a default: ${PRODUCT.binName} config set defaultWebsite ${websites[0].domain}`);
@@ -202,10 +200,10 @@ export function registerAuthCommands(program: Command): void {
         });
       }
 
-      const confirmed = await promptConfirm(
-        options.all ? `Remove all ${targets.length} profiles?` : `Remove profile "${name}"?`,
-        { assumeYes: globals.yes === true, initialValue: false },
-      );
+      const confirmed = await promptConfirm(options.all ? `Remove all ${targets.length} profiles?` : `Remove profile "${name}"?`, {
+        assumeYes: globals.yes === true,
+        initialValue: false,
+      });
       if (!confirmed) {
         print('Nothing removed.');
         return;
@@ -227,8 +225,7 @@ export function registerAuthCommands(program: Command): void {
       const kind = tokenKindOf(profile.token);
       const websites = (await listWebsites()).data;
       const rateLimit = getLastRateLimit();
-      const preferred =
-        typeof profile.defaults.defaultWebsite === 'string' ? profile.defaults.defaultWebsite : undefined;
+      const preferred = typeof profile.defaults.defaultWebsite === 'string' ? profile.defaults.defaultWebsite : undefined;
 
       printResult(
         'whoami',
@@ -250,20 +247,14 @@ export function registerAuthCommands(program: Command): void {
                 resetSeconds: rateLimit.reset ?? 0,
               },
             }
-          : undefined,
+          : undefined
       );
 
       printKeyValues([
         ['profile', profile.name],
-        [
-          'token',
-          `${redactToken(profile.token)} (${describeTokenKind(kind)}, from ${describeTokenSource(profile.tokenSource)})`,
-        ],
+        ['token', `${redactToken(profile.token)} (${describeTokenKind(kind)}, from ${describeTokenSource(profile.tokenSource)})`],
         ['api', profile.apiUrl],
-        [
-          'websites',
-          `${websites.length}${websites.length > 0 ? `  (${domainPreview(websites)})` : ''}`,
-        ],
+        ['websites', `${websites.length}${websites.length > 0 ? `  (${domainPreview(websites)})` : ''}`],
         ...(kind === 'website'
           ? []
           : [
@@ -275,12 +266,7 @@ export function registerAuthCommands(program: Command): void {
               ] as [string, string],
             ]),
         ...(rateLimit?.remaining !== undefined && rateLimit.limit !== undefined
-          ? [
-              [
-                'limits',
-                `${rateLimit.remaining} of ${rateLimit.limit} requests left this minute`,
-              ] as [string, string],
-            ]
+          ? [['limits', `${rateLimit.remaining} of ${rateLimit.limit} requests left this minute`] as [string, string]]
           : []),
       ]);
       hint('There is no /me endpoint, so this is read back from the websites the token can see.');

@@ -2,16 +2,7 @@ import { dim } from './color.js';
 import { ApiError, CliError, networkError } from './errors.js';
 import { ExitCode } from './exit-codes.js';
 import { isQuiet } from './output.js';
-import {
-  PRODUCT,
-  getGlobalOptions,
-  isDebugEnabled,
-  resolveLanguage,
-  resolveProfile,
-  type GlobalOptions,
-  type Language,
-  type ResolvedProfile,
-} from './config.js';
+import { PRODUCT, getGlobalOptions, isDebugEnabled, resolveLanguage, resolveProfile, type GlobalOptions, type ResolvedProfile } from './config.js';
 import { redactToken } from './credentials.js';
 import { userAgent } from './version.js';
 
@@ -40,7 +31,7 @@ export interface HttpConfig {
   profile?: ResolvedProfile;
   globals?: GlobalOptions;
   debug?: boolean;
-  language?: Language | string;
+  language?: string;
   quiet?: boolean;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -62,9 +53,7 @@ let rateLimitWarned = false;
 
 function isHttpConfig(value: HttpConfig | GlobalOptions): value is HttpConfig {
   const candidate = value as HttpConfig;
-  return (
-    typeof candidate.profile === 'object' || candidate.globals !== undefined || candidate.sleep !== undefined
-  );
+  return typeof candidate.profile === 'object' || candidate.globals !== undefined || candidate.sleep !== undefined;
 }
 
 export function configureHttp(options: HttpConfig | GlobalOptions = getGlobalOptions()): void {
@@ -217,11 +206,7 @@ function toNetworkError(error: unknown, url: string, timeoutMs: number): CliErro
   const isTimeout = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
   return isTimeout
     ? networkError(`Request to ${url} timed out after ${Math.round(timeoutMs / 1000)}s`, error)
-    : networkError(
-        `Could not reach ${url}: ${(error as Error).message}`,
-        error,
-        'Check your network connection, a proxy, or --api-url',
-      );
+    : networkError(`Could not reach ${url}: ${(error as Error).message}`, error, 'Check your network connection, a proxy, or --api-url');
 }
 
 export async function request<T>(options: RequestOptions): Promise<T> {
@@ -295,10 +280,7 @@ export async function request<T>(options: RequestOptions): Promise<T> {
       path: options.path,
     });
 
-    const retryable =
-      response.status === 429
-        ? idempotent
-        : response.status === 502 || response.status === 503 || response.status === 504;
+    const retryable = response.status === 429 ? idempotent : response.status === 502 || response.status === 503 || response.status === 504;
 
     if (!retryable || attempt === MAX_ATTEMPTS) throw apiError;
 

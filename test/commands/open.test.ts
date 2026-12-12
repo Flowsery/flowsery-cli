@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Command } from 'commander';
+import type * as Core from '../../src/core/index.js';
 
 vi.mock('../../src/core/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/core/index.js')>();
+  const actual = await importOriginal<typeof Core>();
   return { ...actual, openUrl: () => false, getGlobalOptions: () => ({ input: false }) };
 });
 

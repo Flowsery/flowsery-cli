@@ -18,13 +18,7 @@ describe('poll', () => {
   it('emits each item once, backs off on empty pages and resets on new ones', async () => {
     const delays: number[] = [];
     const seen: string[] = [];
-    const fetchPage = pagesOf([
-      [{ id: 'a' }, { id: 'b' }],
-      [{ id: 'a' }],
-      [],
-      [{ id: 'c' }],
-      [{ id: 'stop' }],
-    ]);
+    const fetchPage = pagesOf([[{ id: 'a' }, { id: 'b' }], [{ id: 'a' }], [], [{ id: 'c' }], [{ id: 'stop' }]]);
 
     const result = await poll<Item>({
       fetchPage,
@@ -109,7 +103,7 @@ describe('poll', () => {
         intervalMs: 5_000,
         onItem: () => undefined,
         sleep: async () => undefined,
-      }),
+      })
     ).rejects.toThrowError('boom');
   });
 

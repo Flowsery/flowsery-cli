@@ -20,14 +20,7 @@ import {
 import { saveProfile } from '../../src/core/credentials.js';
 
 let home: string;
-const envKeys = [
-  'XDG_CONFIG_HOME',
-  'FLOWSERY_API_TOKEN',
-  'FLOWSERY_API_KEY',
-  'FLOWSERY_API_URL',
-  'FLOWSERY_PROFILE',
-  'FLOWSERY_WORKSPACE_ID',
-];
+const envKeys = ['XDG_CONFIG_HOME', 'FLOWSERY_API_TOKEN', 'FLOWSERY_API_KEY', 'FLOWSERY_API_URL', 'FLOWSERY_PROFILE', 'FLOWSERY_WORKSPACE_ID'];
 let saved: Record<string, string | undefined>;
 
 beforeEach(() => {

@@ -2,16 +2,7 @@ import type { Command } from 'commander';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  PRODUCT,
-  dim,
-  hint,
-  print,
-  printResult,
-  redactToken,
-  resolveProfile,
-  usageError,
-} from '../core/index.js';
+import { PRODUCT, dim, hint, print, printResult, redactToken, resolveProfile, usageError } from '../core/index.js';
 
 const SERVER_NAME = PRODUCT.id;
 const HOSTED_URL = 'https://mcp.flowsery.com/mcp';
@@ -73,10 +64,7 @@ export function registerMcpCommand(program: Command): void {
     .action((options: { client: string; local?: boolean; write?: boolean; install?: boolean }) => {
       const client = options.client.toLowerCase() as Client;
       if (!(CLIENTS as readonly string[]).includes(client)) {
-        throw usageError(
-          `Unknown MCP client "${options.client}".`,
-          `Supported clients: ${CLIENTS.join(', ')}`,
-        );
+        throw usageError(`Unknown MCP client "${options.client}".`, `Supported clients: ${CLIENTS.join(', ')}`);
       }
 
       let token: string | undefined;

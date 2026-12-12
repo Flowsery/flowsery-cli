@@ -60,15 +60,10 @@ export function assertGoalName(name: string): string {
   const value = name.trim();
   if (value === '') throw usageError('A goal name is required.');
   if (value.length > GOAL_NAME_MAX_LENGTH) {
-    throw usageError(
-      `A goal name may be at most ${GOAL_NAME_MAX_LENGTH} characters, "${value}" is ${value.length}.`,
-    );
+    throw usageError(`A goal name may be at most ${GOAL_NAME_MAX_LENGTH} characters, "${value}" is ${value.length}.`);
   }
   if (!GOAL_NAME_PATTERN.test(value)) {
-    throw usageError(
-      `"${value}" is not a valid goal name.`,
-      'Use lower-case letters, digits, hyphens and underscores only.',
-    );
+    throw usageError(`"${value}" is not a valid goal name.`, 'Use lower-case letters, digits, hyphens and underscores only.');
   }
   return value;
 }
@@ -114,15 +109,10 @@ export async function buildDeleteGoalsQuery(options: GoalDeleteOptions): Promise
     ...(range.endAt === undefined ? {} : { endAt: range.endAt }),
   };
 
-  if (
-    query.visitorId === undefined &&
-    query.name === undefined &&
-    query.startAt === undefined &&
-    query.endAt === undefined
-  ) {
+  if (query.visitorId === undefined && query.name === undefined && query.startAt === undefined && query.endAt === undefined) {
     throw usageError(
       'goal delete needs at least one of --visitor, --name, --from or --to.',
-      'Without a filter the API would delete every goal completion this website ever recorded.',
+      'Without a filter the API would delete every goal completion this website ever recorded.'
     );
   }
 
@@ -159,18 +149,14 @@ const runList = async (options: ReportOptions): Promise<void> => {
       offset: paging.offset,
       maxPages: MAX_PAGES,
       fetchPage: async (page) => {
-        const response = await withProgress('Loading goals…', () =>
-          listGoals({ ...base, limit: page.limit, offset: page.offset }),
-        );
+        const response = await withProgress('Loading goals…', () => listGoals({ ...base, limit: page.limit, offset: page.offset }));
         total = response.pagination.total;
         return { items: response.data, total: response.pagination.total };
       },
     });
     goals = paged.items;
   } else {
-    const response = await withProgress('Loading goals…', () =>
-      listGoals({ ...base, limit: paging.limit, offset: paging.offset }),
-    );
+    const response = await withProgress('Loading goals…', () => listGoals({ ...base, limit: paging.limit, offset: paging.offset }));
     total = response.pagination.total;
     goals = response.data;
   }
@@ -255,14 +241,9 @@ const runDelete = async (options: GoalDeleteOptions): Promise<void> => {
 };
 
 export function registerGoalCommands(program: Command): void {
-  const goal = program
-    .command('goal')
-    .alias('goals')
-    .description('goal completions, and the writes that record them');
+  const goal = program.command('goal').alias('goals').description('goal completions, and the writes that record them');
 
-  withReportFlags(
-    goal.command('list').alias('ls').description('every goal with its completion count'),
-  ).action(async (options: ReportOptions) => {
+  withReportFlags(goal.command('list').alias('ls').description('every goal with its completion count')).action(async (options: ReportOptions) => {
     await runList(options);
   });
 
@@ -270,7 +251,7 @@ export function registerGoalCommands(program: Command): void {
     goal
       .command('track')
       .argument('<name>', `goal name, ${GOAL_NAME_PATTERN.source}, at most ${GOAL_NAME_MAX_LENGTH} characters`)
-      .description('record one goal completion'),
+      .description('record one goal completion')
   )
     .option('--meta <key=value>', `metadata property, repeatable up to ${MAX_GOAL_METADATA_PROPS}`, collectMeta, [] as string[])
     .option('--visitor-uid <uid>', 'value of the visitor cookie the completion belongs to')
@@ -280,13 +261,8 @@ export function registerGoalCommands(program: Command): void {
       await runTrack(name, options);
     });
 
-  withSite(
-    goal
-      .command('delete')
-      .alias('rm')
-      .description('delete goal completions; at least one filter is required'),
-  )
-    .option('--visitor <id>', 'delete only this visitor\'s completions')
+  withSite(goal.command('delete').alias('rm').description('delete goal completions; at least one filter is required'))
+    .option('--visitor <id>', "delete only this visitor's completions")
     .option('--name <name>', 'delete only completions of this goal')
     .option('--from <date>', 'delete only completions at or after this time')
     .option('--to <date>', 'delete only completions at or before this time')

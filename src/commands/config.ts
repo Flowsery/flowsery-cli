@@ -20,7 +20,10 @@ import {
   unsetConfigValue,
 } from '../core/index.js';
 
-const keyNames = (): string => productConfigKeys().map((entry) => entry.key).join(', ');
+const keyNames = (): string =>
+  productConfigKeys()
+    .map((entry) => entry.key)
+    .join(', ');
 
 const profileOf = (): string => resolveProfileName();
 
@@ -41,13 +44,11 @@ export function registerConfigCommands(program: Command): void {
       printKeyValues(
         entries.map(
           (entry) =>
-            [
-              entry.key,
-              entry.value === undefined || entry.value === null
-                ? dim('unset')
-                : configKey(entry.key).format(entry.value),
-            ] as [string, string],
-        ),
+            [entry.key, entry.value === undefined || entry.value === null ? dim('unset') : configKey(entry.key).format(entry.value)] as [
+              string,
+              string,
+            ]
+        )
       );
     });
 
@@ -61,10 +62,7 @@ export function registerConfigCommands(program: Command): void {
       const value = getConfigValue(key, profile);
 
       if (value === undefined || value === null) {
-        throw notFoundError(
-          `"${key}" is not set for profile "${profile}".`,
-          `${PRODUCT.binName} config set ${key} <value>`,
-        );
+        throw notFoundError(`"${key}" is not set for profile "${profile}".`, `${PRODUCT.binName} config set ${key} <value>`);
       }
 
       printResult('config.get', { key, value });

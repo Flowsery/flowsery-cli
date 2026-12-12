@@ -1,14 +1,6 @@
 import type { Command } from 'commander';
 
-import {
-  PRODUCT,
-  SHELLS,
-  assertShell,
-  completionInstructions,
-  generateCompletion,
-  print,
-  printResult,
-} from '../core/index.js';
+import { PRODUCT, SHELLS, assertShell, completionInstructions, generateCompletion, print, printResult } from '../core/index.js';
 
 export function registerCompletionCommand(program: Command): void {
   program
@@ -19,9 +11,7 @@ export function registerCompletionCommand(program: Command): void {
       const root = command.parent ?? program;
 
       if (shell === undefined) {
-        const instructions = Object.fromEntries(
-          SHELLS.map((name) => [name, completionInstructions(name, PRODUCT.binName)]),
-        );
+        const instructions = Object.fromEntries(SHELLS.map((name) => [name, completionInstructions(name, PRODUCT.binName)]));
 
         printResult('completion', { shells: [...SHELLS], instructions });
 

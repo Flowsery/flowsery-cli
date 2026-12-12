@@ -1,21 +1,7 @@
 import type { Command } from 'commander';
 
-import {
-  getOverview,
-  getRealtime,
-  getRealtimeMap,
-  getVisitorProfile,
-  listIssues,
-  listReferrers,
-} from '../api/client.js';
-import type {
-  BreakdownRow,
-  Issue,
-  Overview,
-  RealtimeMapVisitor,
-  TimelineEntry,
-  VisitorProfile,
-} from '../api/types.js';
+import { getOverview, getRealtime, getRealtimeMap, getVisitorProfile, listIssues, listReferrers } from '../api/client.js';
+import type { BreakdownRow, Issue, Overview, RealtimeMapVisitor, TimelineEntry, VisitorProfile } from '../api/types.js';
 import {
   ExitCode,
   PRODUCT,
@@ -100,7 +86,7 @@ export function fit(value: string, width: number): string {
 
 export function groupBy(
   visitors: readonly RealtimeMapVisitor[],
-  pick: (visitor: RealtimeMapVisitor) => string | undefined,
+  pick: (visitor: RealtimeMapVisitor) => string | undefined
 ): Array<{ label: string; visitors: number }> {
   const tally = new Map<string, number>();
   for (const visitor of visitors) {
@@ -114,9 +100,7 @@ export function groupBy(
 }
 
 export function whereOf(visitor: RealtimeMapVisitor): string | undefined {
-  const parts = [visitor.city, visitor.countryCode ?? visitor.country].filter(
-    (part): part is string => typeof part === 'string' && part !== '',
-  );
+  const parts = [visitor.city, visitor.countryCode ?? visitor.country].filter((part): part is string => typeof part === 'string' && part !== '');
   return parts.length === 0 ? undefined : parts.join(', ');
 }
 
@@ -176,9 +160,7 @@ function rightColumn(board: Dashboard, width: number, currency: string): string[
   const issues = (board.issues.value ?? []).slice(0, PANEL_ROWS);
   if (issues.length === 0) rows.push(dim('  none open'));
   for (const issue of issues) {
-    rows.push(
-      `  ${fit(paintSeverity(issue.severity), 10)}${fit(issue.title, Math.max(8, width - 22))}${count(issue.sessionsCount).padStart(6)}`,
-    );
+    rows.push(`  ${fit(paintSeverity(issue.severity), 10)}${fit(issue.title, Math.max(8, width - 22))}${count(issue.sessionsCount).padStart(6)}`);
   }
 
   return rows;
@@ -225,7 +207,7 @@ const runLive = async (options: LiveOptions): Promise<void> => {
   if (!Number.isFinite(intervalSeconds) || intervalSeconds < MIN_INTERVAL_SECONDS) {
     throw usageError(
       `--interval must be a number of seconds, at least ${MIN_INTERVAL_SECONDS}, got "${options.interval}".`,
-      'Every tick spends from the 600 per 60s budget.',
+      'Every tick spends from the 600 per 60s budget.'
     );
   }
 
@@ -257,20 +239,12 @@ const runLive = async (options: LiveOptions): Promise<void> => {
         if (row === undefined) throw new Error('the API sent no overview row');
         return row;
       }),
-      refresh(
-        board.referrers,
-        async () =>
-          (await listReferrers({ ...site.selector, startAt, endAt, timezone, limit: 5 })).data,
-      ),
+      refresh(board.referrers, async () => (await listReferrers({ ...site.selector, startAt, endAt, timezone, limit: 5 })).data),
     ]);
   };
 
   const loadIssues = async (): Promise<void> => {
-    await refresh(
-      board.issues,
-      async () =>
-        (await listIssues({ ...site.selector, status: 'open', sort: 'severity', limit: 5 })).data,
-    );
+    await refresh(board.issues, async () => (await listIssues({ ...site.selector, status: 'open', sort: 'severity', limit: 5 })).data);
   };
 
   await withProgress('Loading the dashboard…', async () => {
@@ -287,7 +261,7 @@ const runLive = async (options: LiveOptions): Promise<void> => {
         referrers: board.referrers.value ?? [],
         issues: board.issues.value ?? [],
       },
-      { site: site.label, currency, timezone },
+      { site: site.label, currency, timezone }
     );
     return;
   }
@@ -388,16 +362,13 @@ const TIMELINE_COLUMNS = (currency: string): Column<TimelineEntry>[] => [
   { header: 'WHAT', value: (entry) => entry.type },
   {
     header: 'DETAIL',
-    value: (entry) =>
-      entry.type === 'payment' ? money(entry.amount, currency) : (entry.eventName ?? entry.url ?? '—'),
+    value: (entry) => (entry.type === 'payment' ? money(entry.amount, currency) : (entry.eventName ?? entry.url ?? '—')),
   },
 ];
 
 const runVisitorGet = async (id: string, options: SiteOption): Promise<void> => {
   const site = await resolveSite(options);
-  const response = await withProgress('Loading the visitor…', () =>
-    getVisitorProfile(id, site.selector),
-  );
+  const response = await withProgress('Loading the visitor…', () => getVisitorProfile(id, site.selector));
   const visitor: VisitorProfile = response.data;
 
   if (isMachine()) {
@@ -409,17 +380,11 @@ const runVisitorGet = async (id: string, options: SiteOption): Promise<void> => 
   const identity = visitor.identity;
   const activity = visitor.activity;
 
-  const place = [identity.city, identity.countryCode ?? identity.country].filter(
-    (part): part is string => typeof part === 'string' && part !== '',
-  );
-  const browser = [identity.browser.name, identity.browser.version].filter(
-    (part): part is string => part !== null,
-  );
+  const place = [identity.city, identity.countryCode ?? identity.country].filter((part): part is string => typeof part === 'string' && part !== '');
+  const browser = [identity.browser.name, identity.browser.version].filter((part): part is string => part !== null);
   const os = [identity.os.name, identity.os.version].filter((part): part is string => part !== null);
   const viewport =
-    identity.viewport.width === null || identity.viewport.height === null
-      ? undefined
-      : `${identity.viewport.width}×${identity.viewport.height}`;
+    identity.viewport.width === null || identity.viewport.height === null ? undefined : `${identity.viewport.width}×${identity.viewport.height}`;
 
   print(
     [
@@ -431,7 +396,7 @@ const runVisitorGet = async (id: string, options: SiteOption): Promise<void> => 
       viewport,
     ]
       .filter((part): part is string => typeof part === 'string' && part !== '')
-      .join(' · '),
+      .join(' · ')
   );
   print();
 
@@ -442,17 +407,11 @@ const runVisitorGet = async (id: string, options: SiteOption): Promise<void> => 
     ['sessions', count(activity.visitCount)],
     ['page views', count(activity.pageViewCount)],
     ['current page', activity.currentUrl ?? '—'],
-    [
-      'revenue',
-      `${money(visitor.revenue.totalRevenue, currency)}${visitor.revenue.isCustomer ? green('  customer') : ''}`,
-    ],
+    ['revenue', `${money(visitor.revenue.totalRevenue, currency)}${visitor.revenue.isCustomer ? green('  customer') : ''}`],
   ];
 
   if (visitor.revenue.timeToFirstConversion !== null) {
-    entries.push([
-      'converted',
-      `${seconds(visitor.revenue.timeToFirstConversion)} after the first visit`,
-    ]);
+    entries.push(['converted', `${seconds(visitor.revenue.timeToFirstConversion)} after the first visit`]);
   }
 
   if (visitor.profile !== null) {
@@ -475,20 +434,13 @@ const runVisitorGet = async (id: string, options: SiteOption): Promise<void> => 
 };
 
 export function registerRealtimeCommands(program: Command): void {
-  const visitor = program
-    .command('visitor')
-    .alias('visitors')
-    .description('one visitor, their identity, revenue and timeline');
+  const visitor = program.command('visitor').alias('visitors').description('one visitor, their identity, revenue and timeline');
 
-  withSite(
-    visitor
-      .command('get')
-      .alias('view')
-      .argument('<id>', 'visitor id')
-      .description('the full profile for one visitor'),
-  ).action(async (id: string, options: SiteOption) => {
-    await runVisitorGet(id, options);
-  });
+  withSite(visitor.command('get').alias('view').argument('<id>', 'visitor id').description('the full profile for one visitor')).action(
+    async (id: string, options: SiteOption) => {
+      await runVisitorGet(id, options);
+    }
+  );
 
   withSite(program.command('live').description('a refreshing dashboard for one website'))
     .option('--interval <seconds>', 'seconds between realtime ticks', String(REALTIME_TICK_SECONDS))

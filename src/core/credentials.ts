@@ -72,13 +72,10 @@ export function assertCredentialsMode(): void {
   if (mode === undefined) return;
   if ((mode & 0o077) === 0) return;
   const path = credentialsPath();
-  throw new CliError(
-    `${path} is readable by other users (mode ${mode.toString(8).padStart(4, '0')})`,
-    {
-      exitCode: ExitCode.AUTH,
-      hint: `chmod 600 ${path}`,
-    },
-  );
+  throw new CliError(`${path} is readable by other users (mode ${mode.toString(8).padStart(4, '0')})`, {
+    exitCode: ExitCode.AUTH,
+    hint: `chmod 600 ${path}`,
+  });
 }
 
 function normalizeProfile(raw: unknown): StoredProfile | undefined {
@@ -177,11 +174,7 @@ export interface SaveProfileInput {
   authkitDomain?: string;
 }
 
-export function saveProfile(
-  name: string,
-  input: SaveProfileInput,
-  options: { makeCurrent?: boolean } = {},
-): StoredProfile {
+export function saveProfile(name: string, input: SaveProfileInput, options: { makeCurrent?: boolean } = {}): StoredProfile {
   const credentials = readCredentials();
   const existing = credentials.profiles[name];
   const base: StoredProfileBase = {

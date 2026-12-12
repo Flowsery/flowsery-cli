@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ResolvedProfile } from '../../src/core/index.js';
+import type * as Core from '../../src/core/index.js';
 
 const state = vi.hoisted(() => ({
   dir: '',
@@ -16,7 +17,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('../../src/core/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/core/index.js')>();
+  const actual = await importOriginal<typeof Core>();
   return {
     ...actual,
     configDir: () => state.dir,
@@ -45,9 +46,7 @@ vi.mock('../../src/core/index.js', async (importOriginal) => {
 });
 
 const { VERSION, initOutput } = await import('../../src/core/index.js');
-const { registerDoctorCommand, checkWebsite, websitesFromPayload } = await import(
-  '../../src/commands/doctor.js'
-);
+const { registerDoctorCommand, checkWebsite, websitesFromPayload } = await import('../../src/commands/doctor.js');
 
 interface Answers {
   ping?: () => Response;
@@ -93,12 +92,10 @@ function stubFetch(answers: Answers = {}): void {
     vi.fn(async (input: string | URL) => {
       const url = String(input);
       if (url.endsWith('/openapi.json')) {
-        return answers.openapi
-          ? answers.openapi()
-          : new Response(JSON.stringify({ info: { version: '1.0.0' } }), { status: 200 });
+        return answers.openapi ? answers.openapi() : new Response(JSON.stringify({ info: { version: '1.0.0' } }), { status: 200 });
       }
       return answers.ping ? answers.ping() : okPing();
-    }),
+    })
   );
 }
 
@@ -124,7 +121,11 @@ function checks(): Check[] {
 function checkFor(id: string): Check {
   const found = checks().find((entry) => entry.id === id);
   if (!found) {
-    throw new Error(`no check called "${id}" in ${checks().map((entry) => entry.id).join(', ')}`);
+    throw new Error(
+      `no check called "${id}" in ${checks()
+        .map((entry) => entry.id)
+        .join(', ')}`
+    );
   }
   return found;
 }

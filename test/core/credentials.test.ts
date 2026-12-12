@@ -82,7 +82,11 @@ describe('credentials file', () => {
     setCurrentProfile('default');
     expect(readCredentials().current).toBe('default');
 
-    expect(listProfiles().map((entry) => entry.name).sort()).toEqual(['acme', 'default']);
+    expect(
+      listProfiles()
+        .map((entry) => entry.name)
+        .sort()
+    ).toEqual(['acme', 'default']);
 
     expect(deleteProfile('default')).toBe(true);
     expect(readCredentials().current).toBe('acme');
@@ -100,11 +104,9 @@ describe('credentials file', () => {
 
   it('reads a file written before the type discriminator existed', () => {
     ensureConfigDir();
-    writeFileSync(
-      credentialsPath(),
-      JSON.stringify({ version: 1, current: 'default', profiles: { default: { token: 'flow_ws_4444dddd' } } }),
-      { mode: 0o600 },
-    );
+    writeFileSync(credentialsPath(), JSON.stringify({ version: 1, current: 'default', profiles: { default: { token: 'flow_ws_4444dddd' } } }), {
+      mode: 0o600,
+    });
     const profile = readCredentials().profiles.default;
     expect(profile.type).toBe('token');
     expect(profile.tokenPrefix).toBe('flow_ws_4444');

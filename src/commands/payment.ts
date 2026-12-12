@@ -3,11 +3,7 @@ import { isIP } from 'node:net';
 import type { Command } from 'commander';
 
 import { deletePayments, trackPayment } from '../api/client.js';
-import {
-  CUSTOMER_USER_AGENT_MAX_LENGTH,
-  type DeletePaymentsQuery,
-  type TrackPaymentRequest,
-} from '../api/types.js';
+import { CUSTOMER_USER_AGENT_MAX_LENGTH, type DeletePaymentsQuery, type TrackPaymentRequest } from '../api/types.js';
 import {
   assertTimeZone,
   getGlobalOptions,
@@ -22,15 +18,7 @@ import {
   usageError,
   warn,
 } from '../core/index.js';
-import {
-  count,
-  money,
-  resolveRange,
-  resolveSite,
-  withProgress,
-  withSite,
-  type SiteOption,
-} from './site.js';
+import { count, money, resolveRange, resolveSite, withProgress, withSite, type SiteOption } from './site.js';
 
 const CURRENCY = /^[A-Za-z]{3}$/;
 
@@ -111,7 +99,7 @@ export async function buildTrackPaymentRequest(options: PaymentTrackOptions): Pr
     if (missing.length > 0) {
       throw usageError(
         `payment track needs ${missing.join(', ')}.`,
-        'A payment with no transaction id can never be deleted. Pass --force to record one anyway.',
+        'A payment with no transaction id can never be deleted. Pass --force to record one anyway.'
       );
     }
   }
@@ -125,8 +113,7 @@ export async function buildTrackPaymentRequest(options: PaymentTrackOptions): Pr
   const timestamp = options.at === undefined ? undefined : parseWhen(options.at).toISOString();
   const timezone = options.timezone === undefined ? undefined : assertTimeZone(options.timezone.trim());
   const customerIp = options.customerIp === undefined ? undefined : assertCustomerIp(options.customerIp);
-  const customerUserAgent =
-    options.customerUserAgent === undefined ? undefined : assertCustomerUserAgent(options.customerUserAgent);
+  const customerUserAgent = options.customerUserAgent === undefined ? undefined : assertCustomerUserAgent(options.customerUserAgent);
 
   return {
     ...site.selector,
@@ -161,15 +148,10 @@ export async function buildDeletePaymentsQuery(options: PaymentDeleteOptions): P
     ...(range.endAt === undefined ? {} : { endAt: range.endAt }),
   };
 
-  if (
-    query.transactionId === undefined &&
-    query.visitorId === undefined &&
-    query.startAt === undefined &&
-    query.endAt === undefined
-  ) {
+  if (query.transactionId === undefined && query.visitorId === undefined && query.startAt === undefined && query.endAt === undefined) {
     throw usageError(
       'payment delete needs at least one of --transaction-id, --visitor, --from or --to.',
-      'Without a filter the API would delete every payment this website ever recorded.',
+      'Without a filter the API would delete every payment this website ever recorded.'
     );
   }
 
@@ -203,7 +185,7 @@ const runTrack = async (options: PaymentTrackOptions): Promise<void> => {
   success(
     amount === 0
       ? 'Recorded a payment of 0. The API books this as a free_trial goal, not a payment goal.'
-      : `Recorded ${money(amount, currency)}${body.isRefund === true ? ' as a refund' : body.isRenewal === true ? ' as a renewal' : ''}.`,
+      : `Recorded ${money(amount, currency)}${body.isRefund === true ? ' as a refund' : body.isRenewal === true ? ' as a renewal' : ''}.`
   );
 
   printKeyValues([
@@ -247,16 +229,9 @@ const runDelete = async (options: PaymentDeleteOptions): Promise<void> => {
 };
 
 export function registerPaymentCommands(program: Command): void {
-  const payment = program
-    .command('payment')
-    .alias('payments')
-    .description('revenue writes');
+  const payment = program.command('payment').alias('payments').description('revenue writes');
 
-  withSite(
-    payment
-      .command('track')
-      .description('record one payment; a repeated transaction id is rejected with a 409, not deduplicated'),
-  )
+  withSite(payment.command('track').description('record one payment; a repeated transaction id is rejected with a 409, not deduplicated'))
     .option('--amount <n>', 'amount in major units, for example 49.00')
     .option('--currency <code>', 'ISO 4217 code (default: USD)')
     .option('--transaction-id <id>', 'your identifier for this payment, needed to delete it later')
@@ -272,21 +247,16 @@ export function registerPaymentCommands(program: Command): void {
     .option('--customer-ip <ip>', 'buyer IP at checkout, for a server-side call with no visitor; only the country is kept')
     .option(
       '--customer-user-agent <ua>',
-      `buyer User-Agent at checkout (at most ${CUSTOMER_USER_AGENT_MAX_LENGTH} characters); only browser, OS and device are kept`,
+      `buyer User-Agent at checkout (at most ${CUSTOMER_USER_AGENT_MAX_LENGTH} characters); only browser, OS and device are kept`
     )
     .option('--force', 'record the payment without --currency and --transaction-id; --amount is still required')
     .action(async (options: PaymentTrackOptions) => {
       await runTrack(options);
     });
 
-  withSite(
-    payment
-      .command('delete')
-      .alias('rm')
-      .description('delete payments; at least one filter is required'),
-  )
+  withSite(payment.command('delete').alias('rm').description('delete payments; at least one filter is required'))
     .option('--transaction-id <id>', 'delete only the payment with this transaction id')
-    .option('--visitor <id>', 'delete only this visitor\'s payments')
+    .option('--visitor <id>', "delete only this visitor's payments")
     .option('--from <date>', 'delete only payments at or after this time')
     .option('--to <date>', 'delete only payments at or before this time')
     .action(async (options: PaymentDeleteOptions) => {

@@ -189,9 +189,7 @@ export async function poll<T>(options: PollOptions<T>): Promise<PollResult<T>> {
   }
 
   const label = options.label ?? 'items';
-  process.stderr.write(
-    dim(`\nstopped. ${emitted} ${label} in ${formatDuration(Date.now() - startedAt)}, ${polls} polls\n`),
-  );
+  process.stderr.write(dim(`\nstopped. ${emitted} ${label} in ${formatDuration(Date.now() - startedAt)}, ${polls} polls\n`));
   exit(ExitCode.CANCELLED);
   return finish('interrupted');
 }

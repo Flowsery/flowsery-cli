@@ -29,10 +29,7 @@ export function compareSemver(a: string, b: string): number {
   return left.pre < right.pre ? -1 : 1;
 }
 
-export async function fetchLatestVersion(
-  packageName = PRODUCT.npmPackage,
-  timeoutMs = UPDATE_CHECK_TIMEOUT_MS,
-): Promise<string | undefined> {
+export async function fetchLatestVersion(packageName = PRODUCT.npmPackage, timeoutMs = UPDATE_CHECK_TIMEOUT_MS): Promise<string | undefined> {
   const response = await fetch(`${REGISTRY_URL}/${packageName.replace('/', '%2f')}/latest`, {
     headers: { accept: 'application/vnd.npm.install-v1+json, application/json' },
     signal: AbortSignal.timeout(timeoutMs),
@@ -99,16 +96,8 @@ export async function checkForUpdate(options: UpdateCheckOptions = {}): Promise<
 }
 
 export function printUpdateNotice(notice: UpdateNotice): void {
-  process.stderr.write(
-    `${yellow(`A new version of ${PRODUCT.binName} is available: ${notice.latest}`)} ${dim(
-      `(you have ${notice.current})`,
-    )}\n`,
-  );
-  process.stderr.write(
-    dim(
-      `Update: npm i -g ${PRODUCT.npmPackage}   ·   disable: ${PRODUCT.binName} config set updateCheck false\n`,
-    ),
-  );
+  process.stderr.write(`${yellow(`A new version of ${PRODUCT.binName} is available: ${notice.latest}`)} ${dim(`(you have ${notice.current})`)}\n`);
+  process.stderr.write(dim(`Update: npm i -g ${PRODUCT.npmPackage}   ·   disable: ${PRODUCT.binName} config set updateCheck false\n`));
 }
 
 export async function runUpdateCheck(options: UpdateCheckOptions = {}): Promise<void> {

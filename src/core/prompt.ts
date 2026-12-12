@@ -15,10 +15,7 @@ export function isInteractive(): boolean {
 
 function requireInteractive(what: string, hint?: string): void {
   if (isInteractive()) return;
-  throw usageError(
-    `${what} is required and there is no terminal to ask on`,
-    hint ?? 'Pass it as a flag, or rerun without --no-input',
-  );
+  throw usageError(`${what} is required and there is no terminal to ask on`, hint ?? 'Pass it as a flag, or rerun without --no-input');
 }
 
 function cancelled(): never {
@@ -61,10 +58,7 @@ export interface ConfirmPromptOptions {
   hint?: string;
 }
 
-export async function promptConfirm(
-  message: string,
-  options: ConfirmPromptOptions | boolean = {},
-): Promise<boolean> {
+export async function promptConfirm(message: string, options: ConfirmPromptOptions | boolean = {}): Promise<boolean> {
   const settings = typeof options === 'boolean' ? { initialValue: options } : options;
   if (settings.assumeYes) return true;
   requireInteractive(message, settings.hint ?? 'Pass --yes to confirm without a prompt');
@@ -79,17 +73,9 @@ export interface SelectChoice<T> {
   hint?: string;
 }
 
-export async function promptSelect<T>(
-  message: string,
-  choices: SelectChoice<T>[],
-  options: { initialValue?: T; hint?: string } = {},
-): Promise<T> {
+export async function promptSelect<T>(message: string, choices: SelectChoice<T>[], options: { initialValue?: T; hint?: string } = {}): Promise<T> {
   requireInteractive(message, options.hint);
-  const ask = select as unknown as (input: {
-    message: string;
-    options: SelectChoice<T>[];
-    initialValue?: T;
-  }) => Promise<T | symbol>;
+  const ask = select as unknown as (input: { message: string; options: SelectChoice<T>[]; initialValue?: T }) => Promise<T | symbol>;
   const value = await ask({ message, options: choices, initialValue: options.initialValue });
   if (isCancel(value)) cancelled();
   return value as T;

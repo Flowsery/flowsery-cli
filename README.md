@@ -44,10 +44,10 @@ The command opens the token page, reads the token from a hidden prompt, checks t
 
 There are two kinds of token and they behave differently:
 
-| Prefix | Kind | Scope |
-|---|---|---|
-| `flow_ws_` | Workspace token | Every website in the workspace. Reporting commands need a website selector |
-| `flow_` | Website key | One website. The selector is ignored by the server, so the CLI stops sending it |
+| Prefix     | Kind            | Scope                                                                           |
+| ---------- | --------------- | ------------------------------------------------------------------------------- |
+| `flow_ws_` | Workspace token | Every website in the workspace. Reporting commands need a website selector      |
+| `flow_`    | Website key     | One website. The selector is ignored by the server, so the CLI stops sending it |
 
 `login` accepts both and prints which one you pasted. With a website key, `--site` is unnecessary and never silently mismatches.
 
@@ -134,26 +134,26 @@ A value that looks like a domain is sent as `domain=`, a value that looks like a
 
 ## Shared reporting flags
 
-| Flag | Default | Meaning |
-|---|---|---|
-| `--site <id\|domain>` | config | Website to report on |
-| `--from <date>` | 30 days ago | ISO 8601, or an offset like `-7d` |
-| `--to <date>` | now | ISO 8601, or an offset |
-| `--timezone <tz>` | website timezone | IANA name |
-| `--limit <n>` | 100 | 1 to 1000 |
-| `--offset <n>` | 0 | |
-| `--all` | false | Page until the server says there is no more |
-| `-F, --filter <expr>` | none | Repeatable, see below |
+| Flag                  | Default          | Meaning                                     |
+| --------------------- | ---------------- | ------------------------------------------- |
+| `--site <id\|domain>` | config           | Website to report on                        |
+| `--from <date>`       | 30 days ago      | ISO 8601, or an offset like `-7d`           |
+| `--to <date>`         | now              | ISO 8601, or an offset                      |
+| `--timezone <tz>`     | website timezone | IANA name                                   |
+| `--limit <n>`         | 100              | 1 to 1000                                   |
+| `--offset <n>`        | 0                |                                             |
+| `--all`               | false            | Page until the server says there is no more |
+| `-F, --filter <expr>` | none             | Repeatable, see below                       |
 
 `--filter` maps onto the twenty `filter_*` query params:
 
-| Syntax | Meaning |
-|---|---|
-| `name=value` | equals |
-| `name!=value` | not equals |
-| `name~value` | contains |
-| `name!~value` | does not contain |
-| `name=a\|b\|c` | one of |
+| Syntax         | Meaning          |
+| -------------- | ---------------- |
+| `name=value`   | equals           |
+| `name!=value`  | not equals       |
+| `name~value`   | contains         |
+| `name!~value`  | does not contain |
+| `name=a\|b\|c` | one of           |
 
 Names are `country region city device browser os referrer ref source via utm_source utm_medium utm_campaign utm_term utm_content page hostname entry_page channel goal`.
 
@@ -225,10 +225,10 @@ Grammar is noun then verb, space-separated. `ls` works wherever `list` does, `rm
 
 ### site
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `site list` | | Every website, with tracking id, API key prefix and KPI. Takes no parameters |
-| `site metadata` | `--site` | Timezone, currency, KPI and logo for one website |
+| Command         | Key flags | Notes                                                                        |
+| --------------- | --------- | ---------------------------------------------------------------------------- |
+| `site list`     |           | Every website, with tracking id, API key prefix and KPI. Takes no parameters |
+| `site metadata` | `--site`  | Timezone, currency, KPI and logo for one website                             |
 
 ```
 $ flowsery site list
@@ -242,12 +242,12 @@ $ flowsery site list
 
 ### stats
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `stats overview` | reporting flags | One row of totals, plus the revenue split and the KPI |
+| Command            | Key flags                           | Notes                                                                                                |
+| ------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `stats overview`   | reporting flags                     | One row of totals, plus the revenue split and the KPI                                                |
 | `stats timeseries` | `--interval hour\|day\|week\|month` | One row per bucket with a bar. `--limit` and `--offset` are ignored, because the server ignores them |
-| `stats realtime` | `--site` | Visitors in the last five minutes. Alias `now` |
-| `stats map` | `--limit`, `--offset`, `--all` | The visitors on the site right now, newest first, capped at 1000 by the API |
+| `stats realtime`   | `--site`                            | Visitors in the last five minutes. Alias `now`                                                       |
+| `stats map`        | `--limit`, `--offset`, `--all`      | The visitors on the site right now, newest first, capped at 1000 by the API                          |
 
 ```
 $ flowsery stats timeseries --interval day --from -7d
@@ -274,19 +274,19 @@ $ flowsery stats map --limit 3
 
 `breakdown <dimension>` takes the reporting flags and any of the 25 dimensions. Eleven aliases hit the dedicated routes:
 
-| Alias | Route |
-|---|---|
-| `pages` | `GET /pages` |
-| `referrers` | `GET /referrers` |
-| `channels` | `GET /channels` |
-| `campaigns` | `GET /campaigns` |
-| `hostnames` | `GET /hostnames` |
-| `countries` | `GET /countries` |
-| `regions` | `GET /regions` |
-| `cities` | `GET /cities` |
-| `devices` | `GET /devices` |
-| `browsers` | `GET /browsers` |
-| `os` | `GET /operating-systems` |
+| Alias       | Route                    |
+| ----------- | ------------------------ |
+| `pages`     | `GET /pages`             |
+| `referrers` | `GET /referrers`         |
+| `channels`  | `GET /channels`          |
+| `campaigns` | `GET /campaigns`         |
+| `hostnames` | `GET /hostnames`         |
+| `countries` | `GET /countries`         |
+| `regions`   | `GET /regions`           |
+| `cities`    | `GET /cities`            |
+| `devices`   | `GET /devices`           |
+| `browsers`  | `GET /browsers`          |
+| `os`        | `GET /operating-systems` |
 
 Anything else goes to `GET /breakdown` with `dimension=`. All 25 are accepted, `via` included: `device page entry_page exit_link hostname referrer channel campaign goal country region city browser browser_version os os_version utm_source utm_medium utm_campaign utm_term utm_content ref source via all_params`.
 
@@ -305,11 +305,11 @@ $ flowsery breakdown referrers --limit 5
 
 ### goal
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `goal list` | `--site`, `--from`/`--to`, `-F`, paging | Every goal with its completion count in the window. Filters narrow the visitors counted; paging applies to the goal list |
-| `goal track <name>` | `--meta k=v`, `--visitor-uid`, `--session-uid`, `--timezone` | Name must match `^[a-z0-9_-]+$`, at most 64 characters. Repeated calls double-count |
-| `goal delete` | `--name`, `--visitor`, `--from`, `--to`, `--yes` | At least one filter is required, enforced before the request |
+| Command             | Key flags                                                    | Notes                                                                                                                    |
+| ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `goal list`         | `--site`, `--from`/`--to`, `-F`, paging                      | Every goal with its completion count in the window. Filters narrow the visitors counted; paging applies to the goal list |
+| `goal track <name>` | `--meta k=v`, `--visitor-uid`, `--session-uid`, `--timezone` | Name must match `^[a-z0-9_-]+$`, at most 64 characters. Repeated calls double-count                                      |
+| `goal delete`       | `--name`, `--visitor`, `--from`, `--to`, `--yes`             | At least one filter is required, enforced before the request                                                             |
 
 ```
 $ flowsery goal delete --name signup_clicked --from 2026-09-01
@@ -324,21 +324,21 @@ The delete filters are plain equality. The `!`, `~` and `|` operators do not app
 
 ### payment
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `payment track` | `--amount`, `--currency`, `--transaction-id`, `--email`, `--name`, `--customer-id`, `--renewal`, `--refund`, `--at`, `--visitor-uid`, `--session-uid`, `--timezone`, `--customer-ip`, `--customer-user-agent`, `--force` | Amount is in major units. `--customer-ip` and `--customer-user-agent` are the buyer's IP and User-Agent at checkout, for a server-side call that cannot match the payment to a visitor; Flowsery keeps only the country, browser, OS and device. `--amount 0` records a `free_trial` goal instead of a `payment` goal, and the CLI says so |
-| `payment delete` | `--transaction-id`, `--visitor`, `--from`, `--to`, `--yes` | At least one filter is required |
+| Command          | Key flags                                                                                                                                                                                                                | Notes                                                                                                                                                                                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `payment track`  | `--amount`, `--currency`, `--transaction-id`, `--email`, `--name`, `--customer-id`, `--renewal`, `--refund`, `--at`, `--visitor-uid`, `--session-uid`, `--timezone`, `--customer-ip`, `--customer-user-agent`, `--force` | Amount is in major units. `--customer-ip` and `--customer-user-agent` are the buyer's IP and User-Agent at checkout, for a server-side call that cannot match the payment to a visitor; Flowsery keeps only the country, browser, OS and device. `--amount 0` records a `free_trial` goal instead of a `payment` goal, and the CLI says so |
+| `payment delete` | `--transaction-id`, `--visitor`, `--from`, `--to`, `--yes`                                                                                                                                                               | At least one filter is required                                                                                                                                                                                                                                                                                                            |
 
 `--amount` is always required, `--force` included, because the API rejects a payment without one. `--currency` and `--transaction-id` are required unless you pass `--force`, because a payment with no transaction id can never be deleted. A repeated transaction id is rejected by the server with a 409 rather than deduplicated. `--currency` is sent as given; a payment recorded without one is stored as `USD`, not in the website currency.
 
 ### issue
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `issue list` | `--status`, `--severity`, `--search`, `--sort severity\|recency`, paging | `--status` and `--severity` repeat. Date and `--filter` flags are refused here, because the API accepts them and then ignores them |
-| `issue get <id>` | `--site` | Issue, steps to replicate, occurrences by offset, linked sessions, ticket and comments |
-| `issue status <id> <status>` | `--site` | `open`, `in_progress`, `resolved`, `suspended`. Reversible; there is no delete |
-| `issue tail` | `--severity`, `--interval`, `--exec`, `--new-only` | Above |
+| Command                      | Key flags                                                                | Notes                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `issue list`                 | `--status`, `--severity`, `--search`, `--sort severity\|recency`, paging | `--status` and `--severity` repeat. Date and `--filter` flags are refused here, because the API accepts them and then ignores them |
+| `issue get <id>`             | `--site`                                                                 | Issue, steps to replicate, occurrences by offset, linked sessions, ticket and comments                                             |
+| `issue status <id> <status>` | `--site`                                                                 | `open`, `in_progress`, `resolved`, `suspended`. Reversible; there is no delete                                                     |
+| `issue tail`                 | `--severity`, `--interval`, `--exec`, `--new-only`                       | Above                                                                                                                              |
 
 ```
 $ flowsery issue list --severity high --severity critical
@@ -357,29 +357,29 @@ On a free trial `issue list` shows only the first ten issues, and `issue get` or
 
 ### visitor
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `visitor get <id>` | `--site` | Profile, revenue, time to conversion and the timeline. Every sub-list is capped at 100 server-side |
+| Command            | Key flags | Notes                                                                                              |
+| ------------------ | --------- | -------------------------------------------------------------------------------------------------- |
+| `visitor get <id>` | `--site`  | Profile, revenue, time to conversion and the timeline. Every sub-list is capped at 100 server-side |
 
 ### live
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `live` | `--site`, `--interval <seconds>`, `--compact` | Above. `q` or Ctrl-C restores the screen and exits 0 |
+| Command | Key flags                                     | Notes                                                |
+| ------- | --------------------------------------------- | ---------------------------------------------------- |
+| `live`  | `--site`, `--interval <seconds>`, `--compact` | Above. `q` or Ctrl-C restores the screen and exits 0 |
 
 ### Everywhere else
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `login` | `--token-stdin`, `--profile`, `--api-url`, `--name` | |
-| `logout` | `--profile`, `--all` | |
-| `whoami` | | Prints the token kind and which source each of the token and the API URL came from |
-| `config list \| get \| set \| unset \| path` | | Reads and writes `config.json` |
-| `open [what] [id]` | | `dashboard`, `site <id>`, `sites`, `issue <id>`, `issues`, `visitor <id>`, `realtime`, `tokens`, `billing` |
-| `doctor` | `--json` | Node version, files, permissions, token, API reachability, the OpenAPI document, rate limit, default website |
-| `completion <shell>` | | `bash`, `zsh`, `fish`, `powershell` |
-| `mcp` | `--client`, `--local`, `--install` | Prints or installs the MCP client config |
-| `api <method> <path>` | `-q/--query`, `-d/--data`, `-H/--header`, `-i/--include` | Raw authenticated request |
+| Command                                      | Key flags                                                | Notes                                                                                                        |
+| -------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `login`                                      | `--token-stdin`, `--profile`, `--api-url`, `--name`      |                                                                                                              |
+| `logout`                                     | `--profile`, `--all`                                     |                                                                                                              |
+| `whoami`                                     |                                                          | Prints the token kind and which source each of the token and the API URL came from                           |
+| `config list \| get \| set \| unset \| path` |                                                          | Reads and writes `config.json`                                                                               |
+| `open [what] [id]`                           |                                                          | `dashboard`, `site <id>`, `sites`, `issue <id>`, `issues`, `visitor <id>`, `realtime`, `tokens`, `billing`   |
+| `doctor`                                     | `--json`                                                 | Node version, files, permissions, token, API reachability, the OpenAPI document, rate limit, default website |
+| `completion <shell>`                         |                                                          | `bash`, `zsh`, `fish`, `powershell`                                                                          |
+| `mcp`                                        | `--client`, `--local`, `--install`                       | Prints or installs the MCP client config                                                                     |
+| `api <method> <path>`                        | `-q/--query`, `-d/--data`, `-H/--header`, `-i/--include` | Raw authenticated request                                                                                    |
 
 `api` is the escape hatch. A command we have not written yet never blocks you:
 
@@ -396,21 +396,21 @@ Repeat `-q` with the same key for an array parameter. `-d @-` reads the body fro
 
 Accepted at any position.
 
-| Flag | Default | Meaning |
-|---|---|---|
-| `-p, --profile <name>` | `current` | Credential profile |
-| `--json` | auto | Force machine mode |
-| `-q, --quiet` | false | No spinners, hints or notices |
-| `--no-color` | auto | Strip ANSI |
-| `--debug` | false | Request log to stderr, token redacted |
-| `--api-url <url>` | production | Override the base URL, for staging |
-| `--token <token>` | resolved | One-shot token, highest precedence |
-| `-y, --yes` | false | Skip confirmation prompts |
-| `--no-input` | auto | Never prompt; fail with exit 2 instead |
-| `--lang <code>` | unset | `en`, `fr`, `de`, `es`, `pt` |
-| `--full-ids` | false | Print identifiers in full instead of truncating |
-| `-V, --version` | | Prints `flowsery/1.3.2 node-v22.14.0 darwin-arm64` |
-| `-h, --help` | | |
+| Flag                   | Default    | Meaning                                            |
+| ---------------------- | ---------- | -------------------------------------------------- |
+| `-p, --profile <name>` | `current`  | Credential profile                                 |
+| `--json`               | auto       | Force machine mode                                 |
+| `-q, --quiet`          | false      | No spinners, hints or notices                      |
+| `--no-color`           | auto       | Strip ANSI                                         |
+| `--debug`              | false      | Request log to stderr, token redacted              |
+| `--api-url <url>`      | production | Override the base URL, for staging                 |
+| `--token <token>`      | resolved   | One-shot token, highest precedence                 |
+| `-y, --yes`            | false      | Skip confirmation prompts                          |
+| `--no-input`           | auto       | Never prompt; fail with exit 2 instead             |
+| `--lang <code>`        | unset      | `en`, `fr`, `de`, `es`, `pt`                       |
+| `--full-ids`           | false      | Print identifiers in full instead of truncating    |
+| `-V, --version`        |            | Prints `flowsery/1.3.2 node-v22.14.0 darwin-arm64` |
+| `-h, --help`           |            |                                                    |
 
 `--no-input` is implied when stdin is not a TTY.
 
@@ -446,20 +446,20 @@ Add `--json` to a list command and the available field names are printed to stde
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| 0 | Success |
-| 1 | Generic failure, including 5xx |
-| 2 | Usage error: bad flag, missing argument, unknown enum or filter name, no website selected, prompt needed under `--no-input` |
-| 3 | Auth failure: 401, missing, malformed or revoked token, or `token_issuer_lost_access` when the key's creator lost access |
-| 4 | Not found: 404 |
-| 5 | Validation or other 400 |
-| 6 | Conflict: 409 |
-| 7 | Rate limited: 429 after retries |
-| 8 | Network failure or timeout |
-| 9 | Quota or plan limit: 402, `Upgrade to view this issue`, 403 `subscription_required` |
-| 10 | Permission denied: 403, the token is valid but not allowed to do this |
-| 130 | Interrupted with Ctrl-C |
+| Code | Meaning                                                                                                                     |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Success                                                                                                                     |
+| 1    | Generic failure, including 5xx                                                                                              |
+| 2    | Usage error: bad flag, missing argument, unknown enum or filter name, no website selected, prompt needed under `--no-input` |
+| 3    | Auth failure: 401, missing, malformed or revoked token, or `token_issuer_lost_access` when the key's creator lost access    |
+| 4    | Not found: 404                                                                                                              |
+| 5    | Validation or other 400                                                                                                     |
+| 6    | Conflict: 409                                                                                                               |
+| 7    | Rate limited: 429 after retries                                                                                             |
+| 8    | Network failure or timeout                                                                                                  |
+| 9    | Quota or plan limit: 402, `Upgrade to view this issue`, 403 `subscription_required`                                         |
+| 10   | Permission denied: 403, the token is valid but not allowed to do this                                                       |
+| 130  | Interrupted with Ctrl-C                                                                                                     |
 
 Exit 3 means get a working token. Exit 10 means the token works and someone with more access has to act; retrying from this machine changes nothing.
 
@@ -486,12 +486,12 @@ Base URL resolution, highest first: `--api-url`, `FLOWSERY_API_URL`, the profile
 
 `config` keys:
 
-| Key | Meaning |
-|---|---|
-| `defaultWebsite` | Default for `--site` |
-| `language` | Default `x-language` header |
-| `updateCheck` | Set false to turn off the daily version check |
-| `workspaceId` | Stored with the profile for reference. The CLI does not send it: an API token already belongs to one workspace |
+| Key              | Meaning                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `defaultWebsite` | Default for `--site`                                                                                           |
+| `language`       | Default `x-language` header                                                                                    |
+| `updateCheck`    | Set false to turn off the daily version check                                                                  |
+| `workspaceId`    | Stored with the profile for reference. The CLI does not send it: an API token already belongs to one workspace |
 
 ```bash
 flowsery config set defaultWebsite acme.com
@@ -522,18 +522,18 @@ It exits 1 when any check fails, 0 when only warnings appear, and supports `--js
 
 ## Environment variables
 
-| Variable | Meaning |
-|---|---|
-| `FLOWSERY_API_TOKEN` | API token. Read first |
-| `FLOWSERY_API_KEY` | Same thing, accepted for compatibility with the MCP server and skills |
-| `FLOWSERY_API_URL` | Base URL. Defaults to `https://analytics.flowsery.com/analytics/api/v1` |
-| `FLOWSERY_PROFILE` | Profile name |
-| `FLOWSERY_DEBUG` | Set to `1` for the request log on stderr |
-| `FLOWSERY_JSON` | Set to `1` to force machine output |
-| `FLOWSERY_FORCE_TTY` | Set to `1` to keep human output when piped |
-| `FLOWSERY_INSTALL_DIR` | Destination for the curl installer. Defaults to `~/.local/bin` |
-| `NO_COLOR`, `FORCE_COLOR` | Honoured as usual |
-| `CI` | When set, machine output and no update check |
+| Variable                  | Meaning                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `FLOWSERY_API_TOKEN`      | API token. Read first                                                   |
+| `FLOWSERY_API_KEY`        | Same thing, accepted for compatibility with the MCP server and skills   |
+| `FLOWSERY_API_URL`        | Base URL. Defaults to `https://analytics.flowsery.com/analytics/api/v1` |
+| `FLOWSERY_PROFILE`        | Profile name                                                            |
+| `FLOWSERY_DEBUG`          | Set to `1` for the request log on stderr                                |
+| `FLOWSERY_JSON`           | Set to `1` to force machine output                                      |
+| `FLOWSERY_FORCE_TTY`      | Set to `1` to keep human output when piped                              |
+| `FLOWSERY_INSTALL_DIR`    | Destination for the curl installer. Defaults to `~/.local/bin`          |
+| `NO_COLOR`, `FORCE_COLOR` | Honoured as usual                                                       |
+| `CI`                      | When set, machine output and no update check                            |
 
 Both token spellings work and `doctor` names the one in use. There is no third spelling; if you find one in older docs, it is wrong.
 

@@ -2,7 +2,7 @@ name: release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -57,13 +57,13 @@ jobs:
           - { os: ubuntu-latest, target: bun-linux-x64, asset: linux_x64 }
           - { os: ubuntu-24.04-arm, target: bun-linux-arm64, asset: linux_arm64 }
           - { os: ubuntu-latest, target: bun-linux-x64-musl, asset: linux_x64_musl }
-          - { os: windows-latest, target: bun-windows-x64, asset: windows_x64, ext: ".exe" }
+          - { os: windows-latest, target: bun-windows-x64, asset: windows_x64, ext: '.exe' }
     steps:
       - uses: actions/checkout@v6
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
 
       - uses: actions/setup-node@v6
         with:
