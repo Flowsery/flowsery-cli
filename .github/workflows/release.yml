@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -23,13 +25,13 @@ jobs:
 
       - run: npm install -g npm@latest
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
-      - run: npm run typecheck
+      - run: pnpm typecheck
 
-      - run: npm test
+      - run: pnpm test
 
-      - run: npm run build
+      - run: pnpm build
 
       # Trusted publishing supplies auth, provenance and access; see README "Releasing".
       - name: publish
@@ -65,11 +67,13 @@ jobs:
         with:
           bun-version: 1.4.5
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v6
         with:
           node-version: 24
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: compile
         shell: bash

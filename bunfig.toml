@@ -2,4 +2,4 @@
 printWidth = 150
 singleQuote = true
 trailingComma = "es5"
-ignorePatterns = ["dist", "package-lock.json"]
+ignorePatterns = ["dist", "pnpm-lock.yaml"]
